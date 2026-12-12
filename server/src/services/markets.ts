@@ -20,15 +20,19 @@ async function cached<T>(
   ttl: number,
   fetcher: () => Promise<T>,
 ): Promise<{ value: T; stale: boolean }> {
-  const before = await db.priceCache.findUnique({where:{key}});
+  const before = await db.priceCache.findUnique({ where: { key } });
   if (before && Date.now() - before.at.getTime() < ttl)
     return { value: before.value as T, stale: false };
   if (pending.has(key)) return pending.get(key)!;
   const task = (async () => {
     try {
       const value = await fetcher();
-      const update = {value: value as Prisma.InputJsonValue, at:new Date()};
-      await db.priceCache.upsert({where:{key},update,create:{key,...update}});
+      const update = { value: value as Prisma.InputJsonValue, at: new Date() };
+      await db.priceCache.upsert({
+        where: { key },
+        update,
+        create: { key, ...update },
+      });
       return { value, stale: false };
     } catch (err) {
       if (before) return { value: before.value as T, stale: true };
@@ -46,8 +50,10 @@ async function remote(url: string, cg = false) {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (cg) {
       const month = iso(new Date()).slice(0, 7);
-      const reserved=await db.$queryRaw<{used:number}[]>`INSERT INTO finora."ProviderQuota" ("month","used") VALUES (${month},1) ON CONFLICT ("month") DO UPDATE SET "used"="ProviderQuota"."used"+1 WHERE "ProviderQuota"."used"<${env.COINGECKO_MONTHLY_LIMIT} RETURNING "used"`;
-      if(!reserved.length) fail(503,"quota");
+      const reserved = await db.$queryRaw<
+        { used: number }[]
+      >`INSERT INTO finora."ProviderQuota" ("month","used") VALUES (${month},1) ON CONFLICT ("month") DO UPDATE SET "used"="ProviderQuota"."used"+1 WHERE "ProviderQuota"."used"<${env.COINGECKO_MONTHLY_LIMIT} RETURNING "used"`;
+      if (!reserved.length) fail(503, "quota");
     }
     let res: Response;
     try {

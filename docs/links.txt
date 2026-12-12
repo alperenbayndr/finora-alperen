@@ -1,6 +1,4 @@
-Finora — local rehearsal
-Frontend: http://localhost:5173
-Backend health: http://localhost:4311/api/health
-
-Public GitHub repository: pending publication.
-Public frontend and backend URLs: pending publication.
+Finora
+Website: https://se3355.grookly.com
+API health: https://se3355.grookly.com/api/health
+Source: https://github.com/yagizup/finora
