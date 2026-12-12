@@ -207,6 +207,7 @@ export default function Landing() {
           href="#pricing"
           onClick={(event) => {
             event.preventDefault();
+            event.stopPropagation();
             location.hash = "pricing";
             document.getElementById("pricing")?.scrollIntoView();
           }}
