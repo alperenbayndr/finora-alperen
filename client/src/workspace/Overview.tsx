@@ -1,0 +1,151 @@
+import { Link } from "react-router-dom";
+import { Icon, Empty, today, entryNote, useText } from "../ui";
+import { Trend, Donut } from "../charts";
+import { type Row, sum, cat, Metrics, Panel, valuation } from "./shared";
+import { BudgetRows } from "./Planning";
+export function Overview({ w, markets }: { w: Row; markets: Row[] }) {
+  const { t, tr, money, num, locale, date } = useText(),
+    month = today().slice(0, 7),
+    rows = w.entries.filter((r: Row) => r.date.startsWith(month)),
+    income = sum(
+      rows.filter((r: Row) => r.kind === "income"),
+      "amount",
+    ),
+    expense = sum(
+      rows.filter((r: Row) => r.kind === "expense"),
+      "amount",
+    );
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date();
+    d.setUTCDate(1);
+    d.setUTCMonth(d.getUTCMonth() - 5 + i);
+    const m = d.toISOString().slice(0, 7),
+      items = w.entries.filter((v: Row) => v.date.startsWith(m));
+    return {
+      name: d.toLocaleDateString(locale, { month: "short" }),
+      first: sum(
+        items.filter((v: Row) => v.kind === "income"),
+        "amount",
+      ),
+      second: sum(
+        items.filter((v: Row) => v.kind === "expense"),
+        "amount",
+      ),
+    };
+  });
+  const categories = w.categories
+    .map((c: Row) => ({
+      name: c[tr ? "tr" : "en"],
+      value: sum(
+        rows.filter((v: Row) => v.kind === "expense" && v.categoryId === c.id),
+        "amount",
+      ),
+    }))
+    .filter((v: Row) => v.value);
+  const { value, complete, allocation } = valuation(w, markets);
+  return (
+    <>
+      <div className="balance">
+        <div>
+          <small>{t("Personal balance", "Kişisel bakiye")}</small>
+          <h2>
+            {money(
+              sum(
+                w.entries.filter((r: Row) => r.kind === "income"),
+                "amount",
+              ) -
+                sum(
+                  w.entries.filter((r: Row) => r.kind === "expense"),
+                  "amount",
+                ),
+            )}
+          </h2>
+        </div>
+        <Icon name="coins" size={90} />
+      </div>
+      <Metrics
+        items={[
+          [t("Monthly income", "Aylık gelir"), money(income)],
+          [t("Monthly expenses", "Aylık gider"), money(expense)],
+          [
+            t("Savings rate", "Tasarruf oranı"),
+            income
+              ? num(Number((((income - expense) / income) * 100).toFixed(1))) +
+                "%"
+              : "—",
+          ],
+          [
+            t("Virtual portfolio", "Sanal portföy"),
+            complete ? money(value) : "—",
+          ],
+          [
+            t("Total profit / loss", "Toplam kâr / zarar"),
+            complete ? money(value - 100000) : "—",
+          ],
+        ]}
+      />
+      <div className="twocol">
+        <Panel title={t("Income & expenses", "Gelir ve giderler")}>
+          <Trend
+            rows={months}
+            a={t("Income", "Gelir")}
+            b={t("Expenses", "Gider")}
+          />
+        </Panel>
+        <Panel title={t("Expense categories", "Gider kategorileri")}>
+          {categories.length ? <Donut rows={categories} /> : <Empty />}
+        </Panel>
+      </div>
+      <div className="twocol">
+        <Panel title={t("Recent transactions", "Son işlemler")}>
+          {w.entries.length ? (
+            w.entries.slice(0, 5).map((r: Row) => (
+              <div className="lineitem" key={r.id}>
+                <span>
+                  {entryNote(
+                    r.note,
+                    w.account.email.endsWith("@demo.invalid"),
+                    tr,
+                  ) || cat(w, r.categoryId, tr)}
+                  <small>{date(r.date)}</small>
+                </span>
+                <b>
+                  {r.kind === "income" ? "+" : "−"}
+                  {money(r.amount)}
+                </b>
+              </div>
+            ))
+          ) : (
+            <Empty />
+          )}
+        </Panel>
+        <Panel title={t("Budget progress", "Bütçe durumu")}>
+          <BudgetRows w={w} month={month} />
+        </Panel>
+      </div>
+      <div className="twocol">
+        <Panel title={t("Asset allocation", "Varlık dağılımı")}>
+          {complete ? (
+            <Donut rows={allocation} />
+          ) : (
+            <p>{t("Valuation unavailable", "Değerleme kullanılamıyor")}</p>
+          )}
+        </Panel>
+        <Panel title={t("Market overview", "Piyasa görünümü")}>
+          {markets
+            .filter((m) => ["BTC", "USD", "GAU"].includes(m.symbol))
+            .map((m) => (
+              <Link
+                className="lineitem"
+                key={m.symbol}
+                to={"/app/markets/" + m.symbol}
+              >
+                <b>{m.symbol}</b>
+                <span>{m.quote ? money(m.quote.price) : "—"} ↗</span>
+              </Link>
+            ))}
+        </Panel>
+      </div>
+    </>
+  );
+}

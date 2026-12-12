@@ -1,0 +1,2 @@
+CREATE TABLE "PriceCache" ("key" TEXT PRIMARY KEY, "at" TIMESTAMP(3) NOT NULL, "value" JSONB NOT NULL);
+CREATE TABLE "ProviderQuota" ("month" TEXT PRIMARY KEY, "used" INTEGER NOT NULL);

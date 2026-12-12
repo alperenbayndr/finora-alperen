@@ -1,0 +1,6 @@
+Finora — local rehearsal
+Frontend: http://localhost:5173
+Backend health: http://localhost:4311/api/health
+
+Public GitHub repository: pending publication.
+Public frontend and backend URLs: pending publication.
