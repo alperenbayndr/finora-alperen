@@ -1,3 +1,4 @@
+import { Pricing } from "./Pricing";
 import {
   lazy,
   Suspense,
@@ -176,16 +177,14 @@ export default function Landing() {
           ease: "power3.out",
           clearProps: "transform,opacity",
         });
-        gsap.utils
-          .toArray<HTMLElement>(".reveal-block")
-          .forEach((el) =>
-            gsap.from(el, {
-              y: 30,
-              opacity: 0.4,
-              duration: 0.7,
-              scrollTrigger: { trigger: el, start: "top 96%" },
-            }),
-          );
+        gsap.utils.toArray<HTMLElement>(".reveal-block").forEach((el) =>
+          gsap.from(el, {
+            y: 30,
+            opacity: 0.4,
+            duration: 0.7,
+            scrollTrigger: { trigger: el, start: "top 96%" },
+          }),
+        );
       }
     }, root);
     if (reduced) return () => context.revert();
@@ -203,6 +202,17 @@ export default function Landing() {
         <Brand />
         <a href="#platform">{t("Platform", "Platform")}</a>
         <a href="#simulator">{t("Simulator", "Simülatör")}</a>
+        <a
+          data-lenis-prevent
+          href="#pricing"
+          onClick={(event) => {
+            event.preventDefault();
+            location.hash = "pricing";
+            document.getElementById("pricing")?.scrollIntoView();
+          }}
+        >
+          {t("Pricing", "Fiyatlandırma")}
+        </a>
         <Lang />
         <Link className="navlogin" to="/login">
           {t("Sign in", "Giriş yap")}
@@ -354,6 +364,7 @@ export default function Landing() {
           <Simulator />
         </Near>
       </section>
+      <Pricing />
       <footer>
         <div>
           <Brand />

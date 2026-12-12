@@ -1,3 +1,4 @@
+import { Checkout } from "./Pricing";
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
@@ -12,6 +13,7 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <Suspense fallback={<div className="skeleton" />}>
         <Routes>
+          <Route path="/checkout" element={<Checkout />} />
           <Route path="/" element={<Landing />} />
           {(["login", "register", "reset", "forgot"] as const).map((m) => (
             <Route key={m} path={"/" + m} element={<Auth mode={m} />} />

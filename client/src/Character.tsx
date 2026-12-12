@@ -17,7 +17,7 @@ import {
 import * as THREE from "three";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
-const clamp = THREE.MathUtils.clamp;
+
 function Sculpture({
   progress,
   chrome,
@@ -33,7 +33,10 @@ function Sculpture({
   const object = useMemo(() => clone(scene), [scene]);
   const group = useRef<THREE.Group>(null),
     cloud = useRef<THREE.Points>(null),
-    aim = useRef({ x: 0, y: 0 });
+    aim = useRef({ x: 0, y: 0 }),
+    elapsed = useRef(0),
+    ready = useRef(false);
+  const canvas = useThree((s) => s.gl.domElement);
   const viewport = useThree((s) => s.viewport);
   const rig = useMemo(() => {
     const mats: THREE.MeshStandardMaterial[] = [];
@@ -75,10 +78,19 @@ function Sculpture({
     };
   }, [object, chrome]);
   useEffect(() => {
-    onReady();
     function move(e: PointerEvent) {
-      aim.current.x = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1);
-      aim.current.y = clamp((e.clientY / innerHeight) * 2 - 1, -1, 1);
+      if (!active) return;
+      const box = canvas.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const narrow = box.width / box.height < 0.82 && !chrome;
+      const x =
+        (e.clientX - box.left) / box.width -
+        (narrow ? (innerWidth < 640 ? 0.7 : 0.525) : 0.5);
+      const y =
+        (e.clientY - box.top) / box.height -
+        (chrome ? 0.34 : narrow ? 0.46 : 0.27);
+      aim.current.x = Math.tanh(x * 3.5);
+      aim.current.y = Math.tanh(y * 3);
     }
     function reset() {
       aim.current = { x: 0, y: 0 };
@@ -88,6 +100,7 @@ function Sculpture({
     document.documentElement.addEventListener("pointerleave", reset);
     window.addEventListener("blur", reset);
     window.addEventListener("pointerup", touchEnd);
+    window.addEventListener("pointercancel", reset);
     function touchEnd(e: PointerEvent) {
       if (e.pointerType !== "mouse") reset();
     }
@@ -97,32 +110,55 @@ function Sculpture({
       document.documentElement.removeEventListener("pointerleave", reset);
       window.removeEventListener("blur", reset);
       window.removeEventListener("pointerup", touchEnd);
-      rig.mats.forEach((m) => m.dispose());
+      window.removeEventListener("pointercancel", reset);
+      reset();
     };
-  }, [rig, onReady]);
-  useFrame(({ clock }, dt) => {
+  }, [active, canvas, chrome]);
+  useEffect(() => () => rig.mats.forEach((m) => m.dispose()), [rig]);
+  useFrame((_, dt) => {
     if (!active || !group.current || !cloud.current) return;
-    const time = clock.elapsedTime,
+    const delta = Math.min(dt, 0.05);
+    elapsed.current += delta;
+    const time = elapsed.current,
       p = progress.current,
-      blend = THREE.MathUtils.smoothstep(p, 0.095, 0.3);
-    const yaw = aim.current.x * 0.42 + Math.sin(time * 0.53) * 0.018,
-      pitch = aim.current.y * 0.16;
+      blend = THREE.MathUtils.smoothstep(p, 0.095, 0.3),
+      enter = THREE.MathUtils.smootherstep(time, 0, 1.18),
+      follow =
+        THREE.MathUtils.smoothstep(time, 0.14, 0.95) *
+        (1 - THREE.MathUtils.smoothstep(p, 0.015, 0.17)),
+      nod = Math.sin(Math.PI * THREE.MathUtils.smootherstep(time, 0.18, 1.05)),
+      yaw =
+        (chrome ? -0.16 : 0.14) * (1 - enter) +
+        follow * (aim.current.x * 0.315 + Math.sin(time * 0.69) * 0.014),
+      pitch =
+        0.064 * nod +
+        follow * (aim.current.y * 0.155 + Math.sin(time * 1.18) * 0.006);
     const damp = (from: number, to: number, k: number) =>
-      THREE.MathUtils.damp(from, to, k, Math.min(dt, 0.08));
-    rig.head.rotation.y = damp(rig.head.rotation.y, yaw, 6.6);
-    rig.head.rotation.x = damp(rig.head.rotation.x, pitch, 6);
-    rig.head.rotation.z = damp(rig.head.rotation.z, -yaw * 0.072, 4);
-    rig.neck.rotation.y = damp(rig.neck.rotation.y, yaw * 0.24, 5);
-    rig.torso.rotation.y = damp(rig.torso.rotation.y, yaw * 0.085, 3);
-    const mobile = viewport.width / viewport.height < 0.82;
+      THREE.MathUtils.damp(from, to, k, delta);
+    rig.head.rotation.order = "YXZ";
+    rig.head.rotation.y = damp(rig.head.rotation.y, yaw, 9);
+    rig.head.rotation.x = damp(rig.head.rotation.x, pitch, 8);
+    rig.head.rotation.z = damp(
+      rig.head.rotation.z,
+      (chrome ? 0 : -0.105) * (1 - blend) - yaw * 0.08,
+      5,
+    );
+    rig.neck.rotation.y = damp(rig.neck.rotation.y, yaw * 0.26, 6);
+    rig.neck.rotation.x = damp(rig.neck.rotation.x, pitch * 0.18, 5);
+    rig.torso.rotation.y = damp(rig.torso.rotation.y, yaw * 0.105, 3.8);
+    const mobile = viewport.width / viewport.height < 0.82 && !chrome;
     const scale = viewport.height * (mobile ? 0.285 : 0.395) * (1 + p * 0.65);
     group.current.scale.setScalar(scale);
     group.current.position.set(
-      mobile ? viewport.width * (window.innerWidth < 640 ? 0.2 : 0.025) : 0,
-      viewport.height * (mobile ? -0.135 : -0.025) +
-        Math.sin(time * 1.3) * 0.003,
+      mobile ? viewport.width * (innerWidth < 640 ? 0.2 : 0.025) : 0,
+      viewport.height * ((mobile ? -0.135 : -0.025) - 0.014 * (1 - enter)) +
+        Math.sin(time * 1.3) * 0.0025,
       0,
     );
+    if (!ready.current) {
+      ready.current = true;
+      onReady();
+    }
     object.visible = blend < 0.995;
     rig.mats.forEach((m) => {
       m.opacity = 1 - blend;
@@ -134,8 +170,11 @@ function Sculpture({
     m.uniforms.time.value = time;
     m.uniforms.spread.value = blend * (0.06 + 0.34 * p);
     m.uniforms.pixel.value = mobile ? 1.9 : 2.2;
-    cloud.current.rotation.y =
-      Math.sin(time * 0.13) * 0.1 + aim.current.x * 0.07;
+    cloud.current.rotation.y = damp(
+      cloud.current.rotation.y,
+      blend * (Math.sin(time * 0.13) * 0.1 + aim.current.x * 0.07),
+      5,
+    );
   });
   return (
     <group ref={group}>

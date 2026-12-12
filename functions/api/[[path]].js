@@ -22,14 +22,12 @@ export async function onRequest({ request }) {
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
   });
-  for (const key of [
-    "content-type",
-    "set-cookie",
-    "retry-after",
-    "content-disposition",
-  ]) {
+  for (const key of ["content-type", "retry-after", "content-disposition"]) {
     const v = res.headers.get(key);
     if (v) out.set(key, v);
+  }
+  for (const value of res.headers.getAll("Set-Cookie")) {
+    if (value.startsWith("finora=")) out.append("Set-Cookie", value);
   }
   return new Response(res.body, { status: res.status, headers: out });
 }

@@ -1,6 +1,8 @@
 # Finora
 
-A bilingual personal finance workspace and virtual investment simulator for SE 3355. Track actual income, spending, budgets and savings goals. Use a separate TRY 100,000 virtual wallet to trade at verified reference prices. Replay a single investment or a selection of transactions against historical observations.
+[Open Finora](https://se3355.grookly.com) · [Pricing](https://se3355.grookly.com/#pricing) · [API health](https://se3355.grookly.com/api/health)
+
+A bilingual personal finance workspace and virtual investment simulator. Track actual income, spending, budgets and savings goals. Use a separate TRY 100,000 virtual wallet to trade at verified reference prices. Replay a single investment or a selection of transactions against historical observations.
 
 ![Finora landing page](docs/screenshots/landing.png)
 
@@ -60,20 +62,11 @@ Express validates the session against PostgreSQL on every protected call. JWTs l
 
 ## Deployment
 
-The prepared production layout serves the frontend and API at one HTTPS origin. This deployment path uses one long-running Node service with a persistent writable .local directory for market-cache and quota state. Set APP_ORIGIN to the exact public origin without a trailing slash, NODE_ENV=production, PORT to the platform port, and SMTP settings for reset mail. Keep database, SMTP, CoinGecko and session credentials in the host's secret manager. Configure the reverse proxy to forward /api and the SPA to Express. The process itself does not terminate TLS.
+Cloudflare Pages builds the frontend and Pages Functions from the main branch of this repository using Node 22.18.0 and `npx vite build --config client/vite.config.ts`. The output directory is `client/dist`. The custom domain is `se3355.grookly.com`. Only requests under `/api/` go through the Pages proxy.
 
-For Supabase, use the project's PostgreSQL direct connection or the session-mode pooler connection string, TLS enabled, with schema=finora. Use a database login restricted to this application schema. Keep this schema outside the Supabase Data API's exposed schema list. Migration credentials need permission to create the schema and tables. The application uses the Express session model and does not need a Supabase management token. [Supabase database connections](https://supabase.com/docs/guides/database/connecting-to-postgres).
+The API runs separately on Supabase Edge Functions. After changing the API, run `npm run db:generate` and `node server/edge/build.mjs`. Deploy the resulting `.local/edge/index.js` as the entry point of `finora-api`. Express handles session authentication within the function. The function uses the platform database URL and the server secrets `FINORA_SECRET`, `FINORA_CG` and `FINORA_ORIGIN`. Keep the finora schema private. The production schema uses the two SQL migrations under server/prisma/migrations with finora in the search path and row level security enabled. Keep database changes in sync separately from Pages deployments.
 
-```sh
-npm ci
-npm run db:generate
-npm run db:deploy
-npm run db:seed
-npm run build
-npm start
-```
-
-Probe /api/health, register a fresh account and test a trade before publishing links. The local URLs in links.txt are for rehearsal. The public GitHub repository and public service URLs belong there after deployment.
+The Pro checkout is an interactive demo. It accepts no payment details, creates no subscription and makes no payment request. Production reset email is unavailable until an SMTP service is configured.
 
 ## Financial data and boundaries
 
@@ -82,7 +75,7 @@ Probe /api/health, register a fresh account and test a trade before publishing l
 - Market requests coalesce in flight, retry transient network/5xx failures once, and preserve the last successful observation. Stale prices and missing quotes prevent execution. Individual sources may become unavailable independently.
 - Public and transaction-based historical simulations use each contribution's observation or the latest prior observation. Output labels the date and data source. Portfolio history uses daily observations for open positions. Reports record virtual realized gains within the selected period.
 - Browser charts and localized display amounts use JavaScript numbers. Stored order quantities, total costs, cash balances and trade calculations use decimal arithmetic. A successful fill has its server price and immutable trade record.
-- This build targets one API instance. Multi-instance deployment requires shared quota/cache coordination and a distributed rate-limit store.
+- The price cache and quota counter are shared in PostgreSQL. Express rate limits are per runtime instance.
 
 ## Verification
 
