@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, Field, today, useText, useError } from "./ui";
 import { Trend } from "./charts";
+import { ScenarioComparison } from "./ScenarioComparison";
 export default function Simulator({ entries = [] }: { entries?: any[] }) {
   const { t, tr, money, num, date } = useText(),
     error = useError();
@@ -143,6 +144,7 @@ export default function Simulator({ entries = [] }: { entries?: any[] }) {
           </small>
         </div>
       )}
+      <ScenarioComparison markets={markets} />
     </div>
   );
 }

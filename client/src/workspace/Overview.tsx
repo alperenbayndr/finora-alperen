@@ -5,6 +5,7 @@ import { Trend, Donut } from "../charts";
 import { type Row, sum, cat, Metrics, Panel, valuation } from "./shared";
 import { BudgetRows } from "./Planning";
 import { Assistant } from "./Assistant";
+import { MonthlySummary } from "./MonthlySummary";
 export function Overview({
   w,
   markets,
@@ -56,6 +57,7 @@ export function Overview({
   const featured = markets.filter((m) =>
     ["BTC", "USD", "GAU"].includes(m.symbol),
   );
+  const upcoming = (w.recurringEntries ?? []).slice(0, 5);
   return (
     <>
       <div className="balance">
@@ -165,6 +167,30 @@ export function Overview({
           </Link>
         </Panel>
       </div>
+      <Panel
+        title={t("Upcoming monthly transactions", "Yaklaşan aylık işlemler")}
+      >
+        {upcoming.length ? (
+          upcoming.map((r: Row) => (
+            <div className="lineitem" key={r.id}>
+              <span>
+                {r.note || cat(w, r.categoryId, tr)}
+                <small>{date(r.nextDate)}</small>
+              </span>
+              <strong>
+                {r.kind === "expense" ? "−" : "+"}
+                {money(r.amount)}
+              </strong>
+            </div>
+          ))
+        ) : (
+          <Empty />
+        )}
+        <Link className="soft" to="/app/entries">
+          {t("Manage transactions", "İşlemleri yönet")} ↗
+        </Link>
+      </Panel>
+      <MonthlySummary w={w} />
       <Assistant />
     </>
   );

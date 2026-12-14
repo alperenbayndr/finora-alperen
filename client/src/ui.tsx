@@ -119,6 +119,7 @@ const messages: Record<string, [string, string]> = {
   tiny: ["Trade amount is too small.", "İşlem tutarı çok düşük."],
   missing: ["Record not found.", "Kayıt bulunamadı."],
   noEntries: ["Choose at least one transaction.", "En az bir işlem seçin."],
+  comparisonAssets: ["Choose at least two assets.", "En az iki varlık seç."],
   quota: ["Market data quota reached.", "Piyasa veri kotası doldu."],
 };
 export function useError() {

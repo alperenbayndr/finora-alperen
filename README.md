@@ -64,11 +64,13 @@ Express validates the session against PostgreSQL on every protected call. JWTs l
 
 Cloudflare Pages builds the frontend and Pages Functions from the main branch of this repository using Node 22.18.0 and `npx vite build --config client/vite.config.ts`. The output directory is `client/dist`. The custom domain is `se3355.grookly.com`. Only requests under `/api/` go through the Pages proxy.
 
-The API runs separately on Supabase Edge Functions. After changing the API, run `npm run db:generate` and `node server/edge/build.mjs`. Deploy the resulting `.local/edge/index.js` as the entry point of `finora-api`. Express handles session authentication within the function. The function uses the platform database URL and the server secrets `FINORA_SECRET`, `FINORA_CG` and `FINORA_ORIGIN`. Keep the finora schema private. The production schema uses the two SQL migrations under server/prisma/migrations with finora in the search path and row level security enabled. Keep database changes in sync separately from Pages deployments.
+The API runs separately on Supabase Edge Functions. After changing the API, run `npm run db:generate` and `node server/edge/build.mjs`. Deploy the resulting `.local/edge/index.js` as the entry point of `finora-api`. Express handles session authentication within the function. The function uses the platform database URL and the server secrets `FINORA_SECRET`, `FINORA_CG` and `FINORA_ORIGIN`. Keep the finora schema private. The production schema uses the SQL migrations under server/prisma/migrations with finora in the search path and row level security enabled. Keep database changes in sync separately from Pages deployments.
 
 The Pro checkout is an interactive demo. It accepts no payment details, creates no subscription and makes no payment request. Production reset email is unavailable until an SMTP service is configured.
 
-The Overview assistant uses the free OpenRouter model `z-ai/glm-5.3:free`. Set `OPENROUTER_API_KEY` in the local ignored `.env` file and in the Supabase Edge Function secrets for production. The assistant sends only the submitted question and language, with instructions for financial education. Requests require a Finora session and are subject to Finora and OpenRouter rate limits.
+The Overview assistant uses the free OpenRouter model `z-ai/glm-5.3:free`. Set `OPENROUTER_API_KEY` in the local ignored `.env` file and in the Supabase Edge Function secrets for production. The monthly summary computes totals locally and optionally sends the displayed aggregates to the same assistant after a user requests an explanation. Assistant requests require a Finora session and are subject to Finora and OpenRouter rate limits.
+
+Apply the recurring entries migration before deploying the updated API. Due monthly transactions are recorded when users open or refresh the workspace. The CSV importer accepts the template columns `date,kind,amount,categoryId,note`; identical records are skipped. Scenario comparison applies the same monthly TRY contributions to each selected asset and uses each asset's available reference observations.
 
 ## Financial data and boundaries
 

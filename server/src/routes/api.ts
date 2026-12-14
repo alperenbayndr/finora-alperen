@@ -8,6 +8,7 @@ import { history, iso, quotes } from "../services/markets";
 import { executeTrade } from "../controllers/portfolio";
 import { performance } from "../services/performance";
 import { askAssistant } from "../services/assistant";
+import { nextMonth, postRecurringEntries } from "../services/recurring";
 export const api = Router();
 const money = z
   .string()
@@ -92,6 +93,47 @@ api.post("/simulations", async (req, res) => {
   const v = invest.extend({ symbol: z.string().max(8) }).parse(req.body);
   res.json(await simulate(v.symbol, [v]));
 });
+api.post("/simulations/compare", async (req, res) => {
+  const { symbols, amount, date } = invest
+    .extend({
+      symbols: z
+        .array(z.string().regex(/^[A-Z0-9]{1,8}$/))
+        .min(2)
+        .max(3)
+        .refine((values) => new Set(values).size === values.length),
+    })
+    .parse(req.body);
+  const start = new Date(date);
+  const now = new Date(iso(new Date()));
+  if (start > now || start.valueOf() < now.valueOf() - 364 * 86400e3) {
+    return fail(422, "history");
+  }
+  const marketQuotes = await quotes();
+  const lastDates = marketQuotes
+    .filter((asset) => symbols.includes(asset.symbol) && asset.quote)
+    .map((asset) => asset.quote!.time.slice(0, 10))
+    .sort();
+  if (!lastDates.length) return fail(503, "marketUnavailable");
+  const through = new Date(lastDates[0]);
+  if (start > through) return fail(422, "history");
+  const flows: { date: string; amount: string }[] = [];
+  for (
+    let day = start;
+    day <= through;
+    day = nextMonth(day, start.getUTCDate())
+  ) {
+    flows.push({ date: iso(day), amount });
+  }
+  const settled = await Promise.allSettled(
+    symbols.map((symbol) => simulate(symbol, flows)),
+  );
+  res.json(
+    settled.map((result, index) => ({
+      symbol: symbols[index],
+      result: result.status === "fulfilled" ? result.value : null,
+    })),
+  );
+});
 api.use(auth);
 api.post(
   "/assistant",
@@ -113,6 +155,7 @@ api.post(
 );
 api.get("/workspace", async (req, res) => {
   const userId = req.uid;
+  await postRecurringEntries(userId);
   const [
     account,
     categories,
@@ -122,6 +165,7 @@ api.get("/workspace", async (req, res) => {
     holdings,
     trades,
     watches,
+    recurringEntries,
   ] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
@@ -140,6 +184,10 @@ api.get("/workspace", async (req, res) => {
     db.holding.findMany({ where: { userId } }),
     db.trade.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }),
     db.watch.findMany({ where: { userId } }),
+    db.recurringEntry.findMany({
+      where: { userId },
+      orderBy: { nextDate: "asc" },
+    }),
   ]);
   res.json({
     account,
@@ -150,7 +198,68 @@ api.get("/workspace", async (req, res) => {
     holdings,
     trades,
     watches,
+    recurringEntries,
   });
+});
+api.post("/recurring-entries", async (req, res) => {
+  const { date, ...values } = entry.parse(req.body);
+  if (iso(date) < iso(new Date())) return fail(400, "invalid");
+  res.status(201).json(
+    await db.recurringEntry.create({
+      data: {
+        ...values,
+        userId: req.uid,
+        day: date.getUTCDate(),
+        nextDate: date,
+      },
+    }),
+  );
+});
+api.delete("/recurring-entries/:id", async (req, res) => {
+  const userId = req.uid;
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM finora."User" WHERE id=${userId} FOR UPDATE`;
+    const deleted = await tx.recurringEntry.deleteMany({
+      where: { id: req.params.id, userId },
+    });
+    if (!deleted.count) fail(404, "missing");
+  });
+  res.json({ ok: true });
+});
+api.post("/entries/import", async (req, res) => {
+  const rows = z.array(entry).min(1).max(200).parse(req.body);
+  const userId = req.uid;
+  const fingerprint = (row: {
+    date: Date;
+    kind: string;
+    amount: unknown;
+    categoryId: string;
+    note: string;
+  }) =>
+    JSON.stringify([
+      iso(row.date),
+      row.kind,
+      new Decimal(String(row.amount)).toFixed(2),
+      row.categoryId,
+      row.note.trim(),
+    ]);
+  const imported = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM finora."User" WHERE id=${userId} FOR UPDATE`;
+    const existing = await tx.entry.findMany({
+      where: { userId, date: { in: rows.map((row) => row.date) } },
+    });
+    const seen = new Set(existing.map(fingerprint));
+    const data = rows
+      .filter((row) => {
+        const key = fingerprint(row);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((row) => ({ ...row, userId }));
+    return data.length ? (await tx.entry.createMany({ data })).count : 0;
+  });
+  res.json({ imported, skipped: rows.length - imported });
 });
 api.post("/entries", async (req, res) =>
   res.status(201).json(
