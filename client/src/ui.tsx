@@ -92,6 +92,10 @@ const messages: Record<string, [string, string]> = {
     "The provider is currently unavailable.",
     "Veri sağlayıcıya şu anda ulaşılamıyor.",
   ],
+  assistantUnavailable: [
+    "The assistant is currently unavailable. Try again later.",
+    "Asistan şu anda kullanılamıyor. Daha sonra tekrar dene.",
+  ],
   history: [
     "No price observation covers this date.",
     "Bu tarih için fiyat verisi yok.",

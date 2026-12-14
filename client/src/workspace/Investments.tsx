@@ -116,7 +116,7 @@ export function Markets({
   markets: Row[];
   symbol?: string;
 }) {
-  const { t, tr, money, num, date } = useText(),
+  const { t, tr, money, num, date, locale } = useText(),
     [search, s] = useState(""),
     [type, k] = useState(""),
     [err, e] = useState(""),
@@ -129,6 +129,22 @@ export function Markets({
       <p>{t("Asset unavailable", "Varlık kullanılamıyor")}</p>
     );
   }
+  const searchTerm = search.trim();
+  const symbolTerm = searchTerm.toLowerCase();
+  const nameTerm = searchTerm.toLocaleLowerCase(locale);
+  const filteredMarkets = markets.filter((asset) => {
+    const matchesType =
+      !type ||
+      asset.kind === type ||
+      (type === "watch" &&
+        w.watches.some((watch: Row) => watch.symbol === asset.symbol));
+    const name = asset[tr ? "tr" : "en"];
+    return (
+      matchesType &&
+      (asset.symbol.toLowerCase().includes(symbolTerm) ||
+        name.toLocaleLowerCase(locale).includes(nameTerm))
+    );
+  });
   return (
     <>
       <div className="toolbar">
@@ -156,71 +172,68 @@ export function Markets({
           ))}
         </select>
       </div>
-      <output>{err}</output>
+      {err && <p role="alert">{err}</p>}
+      {!filteredMarkets.length && (
+        <p role="status">
+          {type === "watch" && !searchTerm
+            ? t("Your watchlist is empty.", "İzleme listen boş.")
+            : t("No assets match these filters.", "Bu filtrelere uyan varlık bulunamadı.")}
+        </p>
+      )}
       <div className="marketlist">
-        {markets
-          .filter(
-            (a) =>
-              (!type ||
-                a.kind === type ||
-                (type === "watch" &&
-                  w.watches.some((v: Row) => v.symbol === a.symbol))) &&
-              (a.symbol + " " + a[tr ? "tr" : "en"])
-                .toLowerCase()
-                .includes(search.toLowerCase()),
-          )
-          .map((a) => {
-            const fav = w.watches.some((v: Row) => v.symbol === a.symbol);
-            return (
-              <div className="marketrow" key={a.symbol}>
-                <button
-                  aria-pressed={fav}
-                  aria-label={t("Watch", "İzle") + " " + a.symbol}
-                  onClick={async () => {
-                    try {
-                      await api("/watch", "POST", {
-                        symbol: a.symbol,
-                        enabled: !fav,
-                      });
-                      await query.invalidateQueries({
-                        queryKey: ["workspace"],
-                      });
-                    } catch (x) {
-                      e(error(x));
-                    }
-                  }}
-                >
-                  <Icon name="watch" size={22} />
-                </button>
-                <Link to={"/app/markets/" + a.symbol}>
-                  <b>
-                    <img src={"/media/assets/" + a.symbol + ".webp"} alt="" />
-                    {a.symbol}
-                  </b>
-                  <span>{a[tr ? "tr" : "en"]}</span>
-                  <strong>{a.quote ? money(a.quote.price) : "—"}</strong>
-                  <small>
-                    {a.quote?.change != null
-                      ? num(Number(a.quote.change.toFixed(2))) + "%"
-                      : "—"}
-                  </small>
-                </Link>
+        {filteredMarkets.map((a) => {
+          const fav = w.watches.some((v: Row) => v.symbol === a.symbol);
+          return (
+            <div className="marketrow" key={a.symbol}>
+              <button
+                aria-pressed={fav}
+                aria-label={t("Watch", "İzle") + " " + a.symbol}
+                onClick={async () => {
+                  try {
+                    e("");
+                    await api("/watch", "POST", {
+                      symbol: a.symbol,
+                      enabled: !fav,
+                    });
+                    await query.invalidateQueries({
+                      queryKey: ["workspace"],
+                    });
+                  } catch (x) {
+                    e(error(x));
+                  }
+                }}
+              >
+                <Icon name="watch" size={22} />
+              </button>
+              <Link to={"/app/markets/" + a.symbol}>
+                <b>
+                  <img src={"/media/assets/" + a.symbol + ".webp"} alt="" />
+                  {a.symbol}
+                </b>
+                <span>{a[tr ? "tr" : "en"]}</span>
+                <strong>{a.quote ? money(a.quote.price) : "—"}</strong>
                 <small>
-                  {a.quote
-                    ? a.quote.source +
-                      " · " +
-                      (a.quote.source === "CoinGecko"
-                        ? new Date(a.quote.time).toLocaleString(
-                            tr ? "tr-TR" : "en-GB",
-                            { dateStyle: "short", timeStyle: "short" },
-                          )
-                        : date(a.quote.time))
-                    : t("Unavailable", "Kullanılamıyor")}{" "}
-                  {a.quote?.stale && t("Cached", "Önbellek")}
+                  {a.quote?.change != null
+                    ? num(Number(a.quote.change.toFixed(2))) + "%"
+                    : "—"}
                 </small>
-              </div>
-            );
-          })}
+              </Link>
+              <small>
+                {a.quote
+                  ? a.quote.source +
+                    " · " +
+                    (a.quote.source === "CoinGecko"
+                      ? new Date(a.quote.time).toLocaleString(
+                          tr ? "tr-TR" : "en-GB",
+                          { dateStyle: "short", timeStyle: "short" },
+                        )
+                      : date(a.quote.time))
+                  : t("Unavailable", "Kullanılamıyor")}{" "}
+                {a.quote?.stale && t("Cached", "Önbellek")}
+              </small>
+            </div>
+          );
+        })}
       </div>
     </>
   );

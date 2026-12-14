@@ -68,6 +68,8 @@ The API runs separately on Supabase Edge Functions. After changing the API, run 
 
 The Pro checkout is an interactive demo. It accepts no payment details, creates no subscription and makes no payment request. Production reset email is unavailable until an SMTP service is configured.
 
+The Overview assistant uses the free OpenRouter model `z-ai/glm-5.3:free`. Set `OPENROUTER_API_KEY` in the local ignored `.env` file and in the Supabase Edge Function secrets for production. The assistant sends only the submitted question and language, with instructions for financial education. Requests require a Finora session and are subject to Finora and OpenRouter rate limits.
+
 ## Financial data and boundaries
 
 - CoinGecko requests use the server-only Demo key header. Current prices are batched, with 3-minute caching and a persisted monthly request counter. The configured soft limit defaults to 9,000 calls. Historical TRY series cover up to one year.

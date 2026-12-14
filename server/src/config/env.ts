@@ -15,5 +15,6 @@ export const env = z
     COINGECKO_MONTHLY_LIMIT: z.coerce.number().int().positive().default(9000),
     SMTP_URL: z.string().optional(),
     RESET_FROM: z.string().optional(),
+    OPENROUTER_API_KEY: z.string().trim().optional(),
   })
   .parse(process.env);

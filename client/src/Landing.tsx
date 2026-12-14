@@ -47,7 +47,13 @@ const features = [
     "Geçmiş fiyatları kullanarak alternatif kararları incele.",
   ],
 ];
-export function DemoButton({ className = "textbtn" }: { className?: string }) {
+export function DemoButton({
+  className = "textbtn",
+  destination = "/app",
+}: {
+  className?: string;
+  destination?: string;
+}) {
   const n = useNavigate(),
     { t } = useText(),
     error = useError(),
@@ -67,7 +73,7 @@ export function DemoButton({ className = "textbtn" }: { className?: string }) {
               await api("/auth/demo", "POST");
             }
             query.clear();
-            n("/app");
+            n(destination);
           } catch (x) {
             e(error(x));
             b(false);
@@ -201,6 +207,8 @@ export default function Landing() {
       <header className="floatnav">
         <Brand />
         <a href="#platform">{t("Platform", "Platform")}</a>
+        <a data-lenis-prevent href="#overview">{t("Overview", "Genel bakış")}</a>
+        <a data-lenis-prevent href="#markets">{t("Markets", "Piyasalar")}</a>
         <a href="#simulator">{t("Simulator", "Simülatör")}</a>
         <a
           data-lenis-prevent
@@ -332,18 +340,22 @@ export default function Landing() {
           ))}
         </div>
       </section>
-      <section className="showcase">
+      <section className="showcase" id="overview">
         <div className="sectionline reveal-block gap-4 md:gap-6">
           <h2>
             {t("Your financial", "Finansal")}
             <br />
             <em>{t("workspace.", "çalışma alanın.")}</em>
           </h2>
-          <DemoButton className="primary" />
         </div>
-        <div className="preview-shell">
+        <div className="preview-shell" id="markets">
           <Near>
-            <Preview />
+            <Preview
+              overviewAction={<DemoButton key="overview" className="primary" />}
+              marketsAction={
+                <DemoButton key="markets" className="primary" destination="/app/markets" />
+              }
+            />
           </Near>
         </div>
       </section>

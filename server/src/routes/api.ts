@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { Decimal } from "decimal.js";
 import { db } from "../models/db";
@@ -6,6 +7,7 @@ import { auth, admin, fail } from "../middleware/access";
 import { history, iso, quotes } from "../services/markets";
 import { executeTrade } from "../controllers/portfolio";
 import { performance } from "../services/performance";
+import { askAssistant } from "../services/assistant";
 export const api = Router();
 const money = z
   .string()
@@ -91,6 +93,22 @@ api.post("/simulations", async (req, res) => {
   res.json(await simulate(v.symbol, [v]));
 });
 api.use(auth);
+api.post(
+  "/assistant",
+  rateLimit({
+    windowMs: 60_000,
+    limit: 3,
+    keyGenerator: (req) => req.uid,
+    message: { error: "rate" },
+  }),
+  async (req, res) => {
+    const { question, language } = z.object({
+      question: z.string().trim().min(1).max(800),
+      language: z.enum(["en", "tr"]),
+    }).parse(req.body);
+    res.json({ answer: await askAssistant(question, language) });
+  },
+);
 api.get("/workspace", async (req, res) => {
   const userId = req.uid;
   const [

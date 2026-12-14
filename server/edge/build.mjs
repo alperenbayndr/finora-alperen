@@ -19,7 +19,7 @@ await build({
   },
   banner: {
     js: `import { Buffer } from "node:buffer"; import process from "node:process";
- const finoraEnvironment={NODE_ENV:"production",DATABASE_URL:Deno.env.get("SUPABASE_DB_URL"),JWT_SECRET:Deno.env.get("FINORA_SECRET"),APP_ORIGIN:Deno.env.get("FINORA_ORIGIN"),COINGECKO_API_KEY:Deno.env.get("FINORA_CG")};`,
+ const finoraEnvironment={NODE_ENV:"production",DATABASE_URL:Deno.env.get("SUPABASE_DB_URL"),JWT_SECRET:Deno.env.get("FINORA_SECRET"),APP_ORIGIN:Deno.env.get("FINORA_ORIGIN"),COINGECKO_API_KEY:Deno.env.get("FINORA_CG"),OPENROUTER_API_KEY:Deno.env.get("OPENROUTER_API_KEY")};`,
   },
   outfile: ".local/edge/index.js",
   platform: "neutral",
