@@ -201,6 +201,20 @@ export default function Landing() {
       lenis.destroy();
     };
   }, [reduced]);
+  useLayoutEffect(() => {
+    const alignPreview = () => {
+      const id = window.location.hash.slice(1);
+      if (id === "overview" || id === "markets") {
+        document.getElementById(id)?.scrollIntoView();
+      }
+    };
+    const frame = requestAnimationFrame(alignPreview);
+    window.addEventListener("hashchange", alignPreview);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", alignPreview);
+    };
+  }, []);
   const f = features[idx];
   return (
     <div className="landing" ref={root}>
