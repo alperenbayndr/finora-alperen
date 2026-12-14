@@ -17,11 +17,15 @@ export function Assistant() {
         className="form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!request.isPending && question.trim()) request.mutate(question.trim());
+          if (!request.isPending && question.trim())
+            request.mutate(question.trim());
         }}
       >
         <label>
-          {t("Ask about budgeting, saving, or markets", "Bütçe, birikim veya piyasalar hakkında sor")}
+          {t(
+            "Ask about budgeting, saving, or markets",
+            "Bütçe, birikim veya piyasalar hakkında sor",
+          )}
           <textarea
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
@@ -37,13 +41,21 @@ export function Assistant() {
             "Sorunu OpenRouter işler. Kişisel bilgilerini paylaşma. Yanıtlar finansal eğitim amaçlıdır.",
           )}
         </small>
-        <button className="primary" disabled={request.isPending || !question.trim()}>
-          {request.isPending ? t("Asking…", "Yanıt bekleniyor…") : t("Ask", "Sor")}
+        <button
+          className="primary"
+          disabled={request.isPending || !question.trim()}
+        >
+          {request.isPending
+            ? t("Asking…", "Yanıt bekleniyor…")
+            : t("Ask", "Sor")}
         </button>
       </form>
       {request.isError && <p role="alert">{error(request.error)}</p>}
       {request.data && (
-        <p role="status" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+        <p
+          role="status"
+          style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+        >
           {request.data.answer}
         </p>
       )}

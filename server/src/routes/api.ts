@@ -102,10 +102,12 @@ api.post(
     message: { error: "rate" },
   }),
   async (req, res) => {
-    const { question, language } = z.object({
-      question: z.string().trim().min(1).max(800),
-      language: z.enum(["en", "tr"]),
-    }).parse(req.body);
+    const { question, language } = z
+      .object({
+        question: z.string().trim().min(1).max(800),
+        language: z.enum(["en", "tr"]),
+      })
+      .parse(req.body);
     res.json({ answer: await askAssistant(question, language) });
   },
 );
@@ -151,13 +153,11 @@ api.get("/workspace", async (req, res) => {
   });
 });
 api.post("/entries", async (req, res) =>
-  res
-    .status(201)
-    .json(
-      await db.entry.create({
-        data: { ...entry.parse(req.body), userId: req.uid },
-      }),
-    ),
+  res.status(201).json(
+    await db.entry.create({
+      data: { ...entry.parse(req.body), userId: req.uid },
+    }),
+  ),
 );
 api.put("/entries/:id", async (req, res) =>
   res.json(

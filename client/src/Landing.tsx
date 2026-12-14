@@ -207,8 +207,12 @@ export default function Landing() {
       <header className="floatnav">
         <Brand />
         <a href="#platform">{t("Platform", "Platform")}</a>
-        <a data-lenis-prevent href="#overview">{t("Overview", "Genel bakış")}</a>
-        <a data-lenis-prevent href="#markets">{t("Markets", "Piyasalar")}</a>
+        <a data-lenis-prevent href="#overview">
+          {t("Overview", "Genel bakış")}
+        </a>
+        <a data-lenis-prevent href="#markets">
+          {t("Markets", "Piyasalar")}
+        </a>
         <a href="#simulator">{t("Simulator", "Simülatör")}</a>
         <a
           data-lenis-prevent
@@ -353,7 +357,11 @@ export default function Landing() {
             <Preview
               overviewAction={<DemoButton key="overview" className="primary" />}
               marketsAction={
-                <DemoButton key="markets" className="primary" destination="/app/markets" />
+                <DemoButton
+                  key="markets"
+                  className="primary"
+                  destination="/app/markets"
+                />
               }
             />
           </Near>

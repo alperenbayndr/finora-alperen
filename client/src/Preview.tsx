@@ -33,7 +33,10 @@ export default function Preview({
   });
   const latest = data?.points.at(-1);
   return (
-    <div className="product-preview" aria-label={t("Finora preview", "Finora önizlemesi")}>
+    <div
+      className="product-preview"
+      aria-label={t("Finora preview", "Finora önizlemesi")}
+    >
       <div className="preview-main">
         <div className="sectionline">
           <div className="seg">
@@ -48,7 +51,11 @@ export default function Preview({
                 onClick={() => {
                   select(id);
                   if (window.location.hash !== "#" + id) {
-                    window.history.replaceState(window.history.state, "", "#" + id);
+                    window.history.replaceState(
+                      window.history.state,
+                      "",
+                      "#" + id,
+                    );
                   }
                 }}
               >
@@ -96,7 +103,10 @@ export default function Preview({
                 <p>
                   {isPending || isFetching
                     ? t("Loading prices…", "Fiyatlar yükleniyor…")
-                    : t("Historical data unavailable.", "Geçmiş veri kullanılamıyor.")}
+                    : t(
+                        "Historical data unavailable.",
+                        "Geçmiş veri kullanılamıyor.",
+                      )}
                 </p>
                 {!isFetching && !isPending && (
                   <button className="soft" onClick={() => void refetch()}>

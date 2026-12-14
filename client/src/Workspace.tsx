@@ -82,8 +82,14 @@ export default function Workspace() {
     <p role="status">{t("Loading markets…", "Piyasalar yükleniyor…")}</p>
   ) : market.isError && !market.data ? (
     <div role="status">
-      <p>{t("Market data is unavailable.", "Piyasa verilerine ulaşılamıyor.")}</p>
-      <button className="soft" disabled={market.isFetching} onClick={() => void market.refetch()}>
+      <p>
+        {t("Market data is unavailable.", "Piyasa verilerine ulaşılamıyor.")}
+      </p>
+      <button
+        className="soft"
+        disabled={market.isFetching}
+        onClick={() => void market.refetch()}
+      >
         {t("Try again", "Tekrar dene")}
       </button>
     </div>
@@ -98,7 +104,7 @@ export default function Workspace() {
     ) : section === "goals" ? (
       <Goals w={w} />
     ) : section === "markets" ? (
-      marketStatus ?? <Markets w={w} markets={values} symbol={symbol} />
+      (marketStatus ?? <Markets w={w} markets={values} symbol={symbol} />)
     ) : section === "portfolio" ? (
       <Portfolio w={w} markets={values} />
     ) : section === "simulator" ? (

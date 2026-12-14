@@ -177,7 +177,10 @@ export function Markets({
         <p role="status">
           {type === "watch" && !searchTerm
             ? t("Your watchlist is empty.", "İzleme listen boş.")
-            : t("No assets match these filters.", "Bu filtrelere uyan varlık bulunamadı.")}
+            : t(
+                "No assets match these filters.",
+                "Bu filtrelere uyan varlık bulunamadı.",
+              )}
         </p>
       )}
       <div className="marketlist">
