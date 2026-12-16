@@ -78,6 +78,22 @@ export default function Workspace() {
   if (!w) return <p role="alert">{error(problem)}</p>;
   const values = market.data ?? [],
     name = nav.find((v) => v[0] === section);
+  const marketStatus = market.isPending ? (
+    <p role="status">{t("Loading markets…", "Piyasalar yükleniyor…")}</p>
+  ) : market.isError && !market.data ? (
+    <div role="status">
+      <p>
+        {t("Market data is unavailable.", "Piyasa verilerine ulaşılamıyor.")}
+      </p>
+      <button
+        className="soft"
+        disabled={market.isFetching}
+        onClick={() => void market.refetch()}
+      >
+        {t("Try again", "Tekrar dene")}
+      </button>
+    </div>
+  ) : null;
   if (!name || (section === "admin" && w.account.role !== "admin"))
     return <Navigate to="/app" replace />;
   const content =
@@ -88,7 +104,7 @@ export default function Workspace() {
     ) : section === "goals" ? (
       <Goals w={w} />
     ) : section === "markets" ? (
-      <Markets w={w} markets={values} symbol={symbol} />
+      (marketStatus ?? <Markets w={w} markets={values} symbol={symbol} />)
     ) : section === "portfolio" ? (
       <Portfolio w={w} markets={values} />
     ) : section === "simulator" ? (
@@ -106,7 +122,7 @@ export default function Workspace() {
     ) : section === "admin" ? (
       <Admin w={w} />
     ) : (
-      <Overview w={w} markets={values} />
+      <Overview w={w} markets={values} marketStatus={marketStatus} />
     );
   return (
     <div className={"workspace " + (light ? "day" : "night")}>

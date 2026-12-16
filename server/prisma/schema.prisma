@@ -28,6 +28,7 @@ model User {
   watches Watch[]
   resets Reset[]
   sessions Session[]
+  recurringEntries RecurringEntry[]
 }
 model Session {
   id String @id
@@ -48,6 +49,20 @@ model Category {
   tr String
   entries Entry[]
   budgets Budget[]
+  recurringEntries RecurringEntry[]
+}
+model RecurringEntry {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  kind String
+  amount Decimal @db.Decimal(18,2)
+  categoryId String
+  category Category @relation(fields:[categoryId],references:[id])
+  note String
+  day Int
+  nextDate DateTime @db.Date
+  @@index([userId,nextDate])
 }
 model Entry {
   id String @id @default(cuid())

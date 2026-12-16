@@ -1,9 +1,20 @@
 import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 import { Icon, Empty, today, entryNote, useText } from "../ui";
 import { Trend, Donut } from "../charts";
 import { type Row, sum, cat, Metrics, Panel, valuation } from "./shared";
 import { BudgetRows } from "./Planning";
-export function Overview({ w, markets }: { w: Row; markets: Row[] }) {
+import { Assistant } from "./Assistant";
+import { MonthlySummary } from "./MonthlySummary";
+export function Overview({
+  w,
+  markets,
+  marketStatus,
+}: {
+  w: Row;
+  markets: Row[];
+  marketStatus: ReactNode;
+}) {
   const { t, tr, money, num, locale, date } = useText(),
     month = today().slice(0, 7),
     rows = w.entries.filter((r: Row) => r.date.startsWith(month)),
@@ -43,6 +54,10 @@ export function Overview({ w, markets }: { w: Row; markets: Row[] }) {
     }))
     .filter((v: Row) => v.value);
   const { value, complete, allocation } = valuation(w, markets);
+  const featured = markets.filter((m) =>
+    ["BTC", "USD", "GAU"].includes(m.symbol),
+  );
+  const upcoming = (w.recurringEntries ?? []).slice(0, 5);
   return (
     <>
       <div className="balance">
@@ -132,20 +147,51 @@ export function Overview({ w, markets }: { w: Row; markets: Row[] }) {
           )}
         </Panel>
         <Panel title={t("Market overview", "Piyasa görünümü")}>
-          {markets
-            .filter((m) => ["BTC", "USD", "GAU"].includes(m.symbol))
-            .map((m) => (
-              <Link
-                className="lineitem"
-                key={m.symbol}
-                to={"/app/markets/" + m.symbol}
-              >
-                <b>{m.symbol}</b>
-                <span>{m.quote ? money(m.quote.price) : "—"} ↗</span>
-              </Link>
+          {marketStatus ??
+            (featured.length ? (
+              featured.map((m) => (
+                <Link
+                  className="lineitem"
+                  key={m.symbol}
+                  to={"/app/markets/" + m.symbol}
+                >
+                  <b>{m.symbol}</b>
+                  <span>{m.quote ? money(m.quote.price) : "—"} ↗</span>
+                </Link>
+              ))
+            ) : (
+              <Empty />
             ))}
+          <Link className="soft" to="/app/markets">
+            {t("View all markets", "Tüm piyasaları gör")} ↗
+          </Link>
         </Panel>
       </div>
+      <Panel
+        title={t("Upcoming monthly transactions", "Yaklaşan aylık işlemler")}
+      >
+        {upcoming.length ? (
+          upcoming.map((r: Row) => (
+            <div className="lineitem" key={r.id}>
+              <span>
+                {r.note || cat(w, r.categoryId, tr)}
+                <small>{date(r.nextDate)}</small>
+              </span>
+              <strong>
+                {r.kind === "expense" ? "−" : "+"}
+                {money(r.amount)}
+              </strong>
+            </div>
+          ))
+        ) : (
+          <Empty />
+        )}
+        <Link className="soft" to="/app/entries">
+          {t("Manage transactions", "İşlemleri yönet")} ↗
+        </Link>
+      </Panel>
+      <MonthlySummary w={w} />
+      <Assistant />
     </>
   );
 }

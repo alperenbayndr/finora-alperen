@@ -296,3 +296,26 @@
   position: absolute !important;
   inset: 0;
 }
+.landing #overview,
+.landing #markets {
+  scroll-margin-top: 6rem;
+}
+.preview-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+@media (max-width: 760px) {
+  .landing .floatnav {
+    width: max-content;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 6px;
+  }
+  .landing .floatnav > a[href="#overview"],
+  .landing .floatnav > a[href="#markets"] {
+    display: inline-flex;
+  }
+}

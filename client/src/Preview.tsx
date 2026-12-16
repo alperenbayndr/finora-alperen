@@ -1,18 +1,42 @@
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, useText } from "./ui";
 import { HistoryChart } from "./charts";
-export default function Preview() {
-  const { t, tr, num } = useText(),
-    [tab, select] = useState("overview"),
+export default function Preview({
+  overviewAction,
+  marketsAction,
+}: {
+  overviewAction: ReactNode;
+  marketsAction: ReactNode;
+}) {
+  const { t, tr, money, date } = useText(),
+    [tab, select] = useState(() =>
+      window.location.hash === "#markets" ? "markets" : "overview",
+    ),
     [symbol, set] = useState("USD");
-  const { data, isError } = useQuery({
+  useEffect(() => {
+    const syncTab = () => {
+      if (window.location.hash === "#markets") select("markets");
+      if (window.location.hash === "#overview") select("overview");
+    };
+    window.addEventListener("hashchange", syncTab);
+    return () => window.removeEventListener("hashchange", syncTab);
+  }, []);
+  const { data, isPending, isFetching, refetch } = useQuery<{
+    points: { date: string; price: string }[];
+    source: string;
+    stale: boolean;
+  }>({
     queryKey: ["history", symbol],
     queryFn: () => api("/markets/" + symbol),
     enabled: tab === "markets",
   });
+  const latest = data?.points.at(-1);
   return (
-    <div className="product-preview">
+    <div
+      className="product-preview"
+      aria-label={t("Finora preview", "Finora önizlemesi")}
+    >
       <div className="preview-main">
         <div className="sectionline">
           <div className="seg">
@@ -24,7 +48,16 @@ export default function Preview() {
                 key={id}
                 aria-pressed={tab === id}
                 className={tab === id ? "on" : ""}
-                onClick={() => select(id)}
+                onClick={() => {
+                  select(id);
+                  if (window.location.hash !== "#" + id) {
+                    window.history.replaceState(
+                      window.history.state,
+                      "",
+                      "#" + id,
+                    );
+                  }
+                }}
               >
                 {t(en, tr)}
               </button>
@@ -32,9 +65,10 @@ export default function Preview() {
           </div>
           {tab === "markets" && (
             <div className="seg">
-              {["USD", "EUR", "BTC"].map((v) => (
+              {["USD", "EUR", "BTC", "GAU"].map((v) => (
                 <button
                   className={symbol === v ? "on" : ""}
+                  aria-pressed={symbol === v}
                   key={v}
                   onClick={() => set(v)}
                 >
@@ -55,26 +89,37 @@ export default function Preview() {
           />
         ) : (
           <>
-            <p className="quotehero">
-              {data ? "₺" + num(data.points.at(-1).price) : "—"}
-            </p>
-            <small>
-              {symbol} / TRY · {data?.source ?? "…"}
-            </small>
-            {data ? (
-              <HistoryChart values={data.points} />
+            {latest && data ? (
+              <>
+                <p className="quotehero">{money(latest.price)}</p>
+                <small>
+                  {symbol} / TRY · {data.source} · {date(latest.date)}
+                  {data.stale && t(" · Cached data", " · Önbellekteki veri")}
+                </small>
+                <HistoryChart values={data.points} />
+              </>
             ) : (
-              <p>
-                {isError
-                  ? t(
-                      "Historical data unavailable.",
-                      "Geçmiş veri kullanılamıyor.",
-                    )
-                  : t("Loading prices…", "Fiyatlar yükleniyor…")}
-              </p>
+              <div role="status">
+                <p>
+                  {isPending || isFetching
+                    ? t("Loading prices…", "Fiyatlar yükleniyor…")
+                    : t(
+                        "Historical data unavailable.",
+                        "Geçmiş veri kullanılamıyor.",
+                      )}
+                </p>
+                {!isFetching && !isPending && (
+                  <button className="soft" onClick={() => void refetch()}>
+                    {t("Try again", "Tekrar dene")}
+                  </button>
+                )}
+              </div>
             )}
           </>
         )}
+        <div className="preview-action">
+          {tab === "overview" ? overviewAction : marketsAction}
+        </div>
       </div>
     </div>
   );

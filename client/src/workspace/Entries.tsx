@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { api, Field, Form, Empty, today, entryNote, useText } from "../ui";
 import { type Row, cat, Amount, Modal } from "./shared";
+import { ImportEntries } from "./ImportEntries";
+import { RecurringEntries } from "./RecurringEntries";
 export function Entries({ w }: { w: Row }) {
   const { t, tr, date, money } = useText(),
     [search, q] = useState(""),
@@ -26,6 +28,7 @@ export function Entries({ w }: { w: Row }) {
     );
   const max = Math.max(0, Math.ceil(rows.length / 10) - 1),
     current = Math.min(page, max);
+  const [tools, setTools] = useState<"import" | "recurring" | null>(null);
   return (
     <>
       <div className="toolbar">
@@ -65,6 +68,30 @@ export function Entries({ w }: { w: Row }) {
           {t("Add transaction", "İşlem ekle")} +
         </button>
       </div>
+      <div className="toolbar">
+        <button className="soft" onClick={() => setTools("import")}>
+          {t("Import CSV", "CSV içe aktar")}
+        </button>
+        <button className="soft" onClick={() => setTools("recurring")}>
+          {t("Monthly transactions", "Aylık işlemler")}
+        </button>
+      </div>
+      {tools && (
+        <Modal
+          title={
+            tools === "import"
+              ? t("Import CSV", "CSV içe aktar")
+              : t("Monthly transactions", "Aylık işlemler")
+          }
+          close={() => setTools(null)}
+        >
+          {tools === "import" ? (
+            <ImportEntries w={w} />
+          ) : (
+            <RecurringEntries w={w} />
+          )}
+        </Modal>
+      )}
       <div className="tablewrap">
         <table>
           <thead>
