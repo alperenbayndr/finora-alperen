@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+generator cloud {
+  provider = "prisma-client-js"
+  output = "../generated/cloud"
+  engineType = "client"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  hash String
+  role String @default("user")
+  active Boolean @default(true)
+  version Int @default(0)
+  cash Decimal @default(100000) @db.Decimal(24,8)
+  createdAt DateTime @default(now())
+  entries Entry[]
+  budgets Budget[]
+  goals Goal[]
+  holdings Holding[]
+  trades Trade[]
+  watches Watch[]
+  resets Reset[]
+  sessions Session[]
+  recurringEntries RecurringEntry[]
+}
+model Session {
+  id String @id
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  expires DateTime
+  @@index([userId])
+}
+model Reset {
+  digest String @id
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  expires DateTime
+}
+model Category {
+  id String @id
+  en String
+  tr String
+  entries Entry[]
+  budgets Budget[]
+  recurringEntries RecurringEntry[]
+}
+model RecurringEntry {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  kind String
+  amount Decimal @db.Decimal(18,2)
+  categoryId String
+  category Category @relation(fields:[categoryId],references:[id])
+  note String
+  day Int
+  nextDate DateTime @db.Date
+  @@index([userId,nextDate])
+}
+model Entry {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  kind String
+  amount Decimal @db.Decimal(18,2)
+  categoryId String
+  category Category @relation(fields:[categoryId],references:[id])
+  date DateTime @db.Date
+  note String
+  @@index([userId,date])
+}
+model Budget {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  categoryId String
+  category Category @relation(fields:[categoryId],references:[id])
+  month String
+  amount Decimal @db.Decimal(18,2)
+  @@unique([userId,categoryId,month])
+}
+model Goal {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  name String
+  target Decimal @db.Decimal(18,2)
+  date DateTime @db.Date
+  contributions Contribution[]
+}
+model Contribution {
+  id String @id @default(cuid())
+  goalId String
+  goal Goal @relation(fields:[goalId],references:[id],onDelete:Cascade)
+  amount Decimal @db.Decimal(18,2)
+  createdAt DateTime @default(now())
+}
+model Asset {
+  symbol String @id
+  en String
+  tr String
+  kind String
+  providerId String
+  enabled Boolean @default(true)
+  holdings Holding[]
+  trades Trade[]
+  watches Watch[]
+}
+model Watch {
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  symbol String
+  asset Asset @relation(fields:[symbol],references:[symbol])
+  @@id([userId,symbol])
+}
+model Holding {
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  symbol String
+  asset Asset @relation(fields:[symbol],references:[symbol])
+  quantity Decimal @db.Decimal(30,12)
+  cost Decimal @db.Decimal(24,8)
+  @@id([userId,symbol])
+}
+model Trade {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  requestId String
+  symbol String
+  asset Asset @relation(fields:[symbol],references:[symbol])
+  side String
+  quantity Decimal @db.Decimal(30,12)
+  price Decimal @db.Decimal(24,8)
+  total Decimal @db.Decimal(24,8)
+  realized Decimal @db.Decimal(24,8)
+  createdAt DateTime @default(now())
+  @@unique([userId,requestId])
+  @@index([userId,createdAt])
+}
+model PriceCache {
+  key String @id
+  at DateTime
+  value Json
+}
+model ProviderQuota {
+  month String @id
+  used Int
+}
