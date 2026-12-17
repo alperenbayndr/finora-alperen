@@ -71,7 +71,7 @@ export function AssistantWidget({ lang = "tr" }: Props) {
     setLoading(true);
 
     try {
-      const apiBase = import.meta.env.VITE_API_URL || "http://localhost:4311";
+      const apiBase = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:4311" : "");
       const res = await fetch(`${apiBase}/api/assistant`, {
         method: "POST",
         headers: {
