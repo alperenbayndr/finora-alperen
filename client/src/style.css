@@ -1423,3 +1423,82 @@ footer .footer-sculpture {
     translate: 0 0;
   }
 }
+
+/* Keep the cropped base below the fold, then recenter the particle scene. */
+.sticky-scene > .stage-model {
+  transform: translateY(calc(10% * var(--cover, 1)));
+}
+@media (max-aspect-ratio: 82/100) {
+  .sticky-scene > .stage-model {
+    transform: translateY(calc(13% * var(--cover, 1)))
+      scale(calc(1 + 0.12 * var(--cover, 1)));
+    transform-origin: 70% 50%;
+  }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 3/2) {
+  .hero-cover h1 {
+    font-size: 4.05vw;
+  }
+}
+
+.marketlist {
+  container-type: inline-size;
+}
+.marketrow {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 218px;
+}
+.marketrow > a {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) minmax(132px, 0.85fr) 74px;
+  min-width: 0;
+}
+.marketrow > a span {
+  overflow-wrap: anywhere;
+  max-width: none;
+}
+.marketrow > a strong,
+.marketrow small {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.marketrow > small {
+  margin: 0;
+  max-width: none;
+}
+@container (max-width: 730px) {
+  .marketrow {
+    grid-template-columns: 34px minmax(0, 1fr);
+    row-gap: 3px;
+  }
+  .marketrow > small {
+    grid-column: 2;
+    font-size: 11px;
+  }
+}
+@container (max-width: 495px) {
+  .marketrow {
+    column-gap: 6px;
+  }
+  .marketrow > a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 6px;
+  }
+  .marketrow > a strong {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: clamp(12px, 4cqw, 15px);
+  }
+  .marketrow > a span {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .marketrow > a > b {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .marketrow > a > b img {
+    width: 23px;
+    height: 23px;
+  }
+}
