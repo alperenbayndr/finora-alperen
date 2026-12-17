@@ -23,7 +23,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      <AssistantWidget lang="tr" />
+      <AssistantWidget />
     </BrowserRouter>
   </QueryClientProvider>,
 );

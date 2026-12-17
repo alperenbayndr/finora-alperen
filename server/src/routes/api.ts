@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import { z } from "zod";
 import { Decimal } from "decimal.js";
 import { db } from "../models/db";
@@ -140,18 +140,27 @@ api.post(
   rateLimit({
     windowMs: 60_000,
     limit: 5,
-    keyGenerator: (req) => req.uid ?? req.ip ?? "anon",
+    keyGenerator: (req) =>
+      req.uid ?? (req.ip ? ipKeyGenerator(req.ip) : "anon"),
     message: { error: "rate" },
   }),
   async (req, res) => {
-    const { question, language } = z
+    const { question, language, includeAccount } = z
       .object({
         question: z.string().trim().min(1).max(800),
+        includeAccount: z.boolean().default(false),
         language: z.enum(["en", "tr"]),
       })
       .parse(req.body);
 
-    res.json({ answer: await askAssistant(question, language, req.uid) });
+    if (includeAccount && !req.uid) return fail(401, "session");
+    res.json({
+      answer: await askAssistant(
+        question,
+        language,
+        includeAccount ? req.uid : undefined,
+      ),
+    });
   },
 );
 api.use(auth);

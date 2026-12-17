@@ -5,9 +5,8 @@ type Message = {
   content: string;
 };
 
-type Props = {
-  lang?: "tr" | "en";
-};
+import { api, useText, useError } from "./ui";
+import { useLocation } from "react-router-dom";
 
 function formatMessage(text: string) {
   return text.split("\n").map((line, i) => {
@@ -41,7 +40,21 @@ function formatMessage(text: string) {
   });
 }
 
-export function AssistantWidget({ lang = "tr" }: Props) {
+export function AssistantWidget() {
+  const { tr } = useText();
+  const { pathname } = useLocation();
+  const workspace = pathname.startsWith("/app/") || pathname === "/app";
+  return (
+    <Chat
+      key={String(workspace) + String(tr)}
+      workspace={workspace}
+      lang={tr ? "tr" : "en"}
+    />
+  );
+}
+function Chat({ lang, workspace }: { lang: "en" | "tr"; workspace: boolean }) {
+  const error = useError();
+  const [includeAccount, share] = useState(false);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -71,38 +84,24 @@ export function AssistantWidget({ lang = "tr" }: Props) {
     setLoading(true);
 
     try {
-      const apiBase = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:4311" : "");
-      const res = await fetch(`${apiBase}/api/assistant`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-finora-request": "1",
-        },
-        credentials: "include",
-        body: JSON.stringify({ question: text, language: lang }),
+      const data = await api("/assistant", "POST", {
+        question: text,
+        language: lang,
+        includeAccount,
       });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Request failed");
-
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: data.reply || data.answer || data.message || JSON.stringify(data),
+          content: data.answer,
         },
       ]);
-    } catch {
+    } catch (cause) {
       setMessages((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          content:
-            lang === "tr"
-              ? "Şu anda yanıt alınamadı. Backend veya API anahtarını kontrol edebilirsin."
-              : "Could not get a response right now. Please check the backend or API key.",
-        },
+        { role: "assistant", content: error(cause) },
       ]);
+      setInput((current) => current || text);
     } finally {
       setLoading(false);
     }
@@ -125,8 +124,8 @@ export function AssistantWidget({ lang = "tr" }: Props) {
         <div
           style={{
             marginBottom: 12,
-            width: 340,
-            height: 440,
+            width: "min(360px, calc(100vw - 40px))",
+            height: "min(490px, calc(100dvh - 115px))",
             display: "flex",
             flexDirection: "column",
             backgroundColor: "#0f172a",
@@ -148,7 +147,9 @@ export function AssistantWidget({ lang = "tr" }: Props) {
               fontSize: 14,
             }}
           >
-            <span>{lang === "tr" ? "Finora AI Asistan" : "Finora AI Assistant"}</span>
+            <span>
+              {lang === "tr" ? "Finora AI Asistan" : "Finora AI Assistant"}
+            </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -189,7 +190,9 @@ export function AssistantWidget({ lang = "tr" }: Props) {
                 }}
               >
                 {m.role === "assistant" ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div
+                    style={{ display: "flex", flexDirection: "column", gap: 4 }}
+                  >
                     {formatMessage(m.content)}
                   </div>
                 ) : (
@@ -213,6 +216,26 @@ export function AssistantWidget({ lang = "tr" }: Props) {
             <div ref={endRef} />
           </div>
 
+          <small
+            style={{ fontSize: 11, color: "#bfcee0", padding: "8px 12px" }}
+          >
+            {lang === "tr"
+              ? "Sorunu OpenRouter işler. Kişisel bilgi yazma."
+              : "OpenRouter processes your question. Omit personal details."}
+            {workspace && (
+              <label style={{ flexDirection: "row", alignItems: "center" }}>
+                <input
+                  type="checkbox"
+                  style={{ minHeight: 16 }}
+                  checked={includeAccount}
+                  onChange={(e) => share(e.target.checked)}
+                />
+                {lang === "tr"
+                  ? "Bakiye, son işlemler, bütçe, hedef ve portföy özetimi de paylaş"
+                  : "Also share my balance, recent transactions, budgets, goals and holdings"}
+              </label>
+            )}
+          </small>
           <form
             onSubmit={handleSend}
             style={{
@@ -225,11 +248,15 @@ export function AssistantWidget({ lang = "tr" }: Props) {
           >
             <input
               type="text"
+              maxLength={800}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={lang === "tr" ? "Bir soru yaz..." : "Ask a question..."}
+              placeholder={
+                lang === "tr" ? "Bir soru yaz..." : "Ask a question..."
+              }
               style={{
                 flex: 1,
+                minWidth: 0,
                 padding: "8px 12px",
                 borderRadius: 10,
                 border: "1px solid #475569",

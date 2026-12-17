@@ -7,7 +7,6 @@ import { Markets, Portfolio } from "./workspace/Investments";
 import { Reports } from "./workspace/Reports";
 import { Admin } from "./workspace/Admin";
 import { useState, useEffect } from "react";
-import { AssistantWidget } from "./AssistantWidget";
 import {
   Link,
   NavLink,
@@ -194,7 +193,6 @@ export default function Workspace() {
         {msg && <output>{msg}</output>}
         {content}
       </main>
-      <AssistantWidget />
     </div>
   );
 }
