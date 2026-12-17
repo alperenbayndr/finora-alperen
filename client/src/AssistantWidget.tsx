@@ -304,6 +304,8 @@ function Chat({ lang, workspace }: { lang: "en" | "tr"; workspace: boolean }) {
           alignItems: "center",
           justifyContent: "center",
         }}
+        aria-label={lang === "tr" ? "AI Asistan" : "AI Assistant"}
+        aria-expanded={open}
         title={lang === "tr" ? "AI Asistan" : "AI Assistant"}
       >
         {open ? "✕" : "💬"}
