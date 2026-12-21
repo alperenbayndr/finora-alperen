@@ -115,7 +115,7 @@ export function ScenarioComparison({ markets }: { markets: Asset[] }) {
       )}
       {!!chart.length && (
         <div
-          className="trend"
+          className="h-[220px] min-w-0"
           aria-label={t(
             "Monthly investment comparison chart",
             "Aylık yatırım karşılaştırma grafiği",
