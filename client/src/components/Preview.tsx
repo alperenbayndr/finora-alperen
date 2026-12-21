@@ -35,10 +35,10 @@ export default function Preview({
   const latest = data?.points.at(-1);
   return (
     <div
-      className="product-preview"
+      className="mt-[45px] flex overflow-hidden rounded-[13px] bg-[#111e33] [border:1px_solid_#42659664] [box-shadow:0_18px_90px_#0004] [transform-origin:50%_0] max-[760px]:mt-[25px]"
       aria-label={t("Finora preview", "Finora önizlemesi")}
     >
-      <div className="preview-main">
+      <div className="min-w-0 flex-1 p-[32px] max-[760px]:p-[16px] max-[480px]:p-[12px] [&_small]:text-[color:var(--muted)]">
         <div className="sectionline">
           <div className="seg">
             {[
@@ -81,7 +81,7 @@ export default function Preview({
         </div>
         {tab === "overview" ? (
           <img
-            className="dashboard-preview"
+            className="dashboard-preview mt-[18px] block h-auto w-full rounded-[8px] [border:1px_solid_var(--line)]"
             alt={t(
               "Finora dashboard with a sample ledger, expense breakdown and budget progress.",
               "Örnek kayıtlar, gider dağılımı ve bütçe durumuyla Finora paneli.",
@@ -92,7 +92,9 @@ export default function Preview({
           <>
             {latest && data ? (
               <>
-                <p className="quotehero">{money(latest.price)}</p>
+                <p className="mt-[20px] text-[38px] font-semibold tracking-[-0.06em]">
+                  {money(latest.price)}
+                </p>
                 <small>
                   {symbol} / TRY · {data.source} · {date(latest.date)}
                   {data.stale && t(" · Cached data", " · Önbellekteki veri")}
@@ -121,7 +123,7 @@ export default function Preview({
             )}
           </>
         )}
-        <div className="preview-action">
+        <div className="mt-[1rem] flex flex-wrap items-center gap-[0.75rem]">
           {tab === "overview" ? overviewAction : marketsAction}
         </div>
       </div>

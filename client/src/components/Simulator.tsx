@@ -18,7 +18,7 @@ export default function Simulator({ entries = [] }: { entries?: any[] }) {
     [mode, m] = useState(false),
     [ids, choose] = useState<string[]>([]);
   return (
-    <div className="simbox">
+    <div className="simbox max-[480px]:[&_.form]:grid max-[480px]:[&_.form]:grid-cols-[1fr]">
       <form
         className="form"
         onSubmit={async (ev) => {
@@ -112,7 +112,7 @@ export default function Simulator({ entries = [] }: { entries?: any[] }) {
         {err && <output role="alert">{err}</output>}
       </form>
       {result && (
-        <div className="simresult" aria-live="polite">
+        <div className="simresult pt-[28px]" aria-live="polite">
           <div className={metricsRow}>
             <div>
               {t("Initial investment", "Başlangıç yatırımı")}
