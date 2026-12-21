@@ -133,7 +133,8 @@ export default function Workspace() {
     <div
       className={
         "grid min-h-[100svh] grid-cols-[220px_minmax(0,1fr)] bg-[var(--bg)] text-[color:var(--ink)] max-[1000px]:grid-cols-[176px_1fr] max-[760px]:block print:block print:!bg-white print:!text-[#111] " +
-        (light ? "day" : "night")
+        // "workspace" is kept as a hook for server/tests/browser.mjs
+        (light ? "workspace day" : "workspace night")
       }
     >
       <aside
