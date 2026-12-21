@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { api, Icon, Field, Form, Empty, query, useText, useError } from "../ui";
+import { Icon, Field, Form, Empty, query, useText, useError } from "../ui";
 import { Donut, HistoryChart } from "../charts";
 import { type Row, sum, Metrics, Panel, Modal, valuation } from "./shared";
+import { marketService } from "../services/markets";
 function TradeForm({ market }: { market: Row }) {
   const { t, money, num } = useText(),
     [order, set] = useState<Row | null>(null);
@@ -56,7 +57,7 @@ function TradeForm({ market }: { market: Row }) {
             )}
           </small>
           <Form
-            save={() => api("/trades", "POST", order)}
+            save={() => marketService.trade(order)}
             after={() => set(null)}
             label={t("Confirm trade", "İşlemi onayla")}
           >
@@ -71,7 +72,7 @@ function MarketDetail({ a }: { a: Row }) {
   const { t, tr, money, date } = useText();
   const h = useQuery({
     queryKey: ["history", a.symbol],
-    queryFn: () => api("/markets/" + a.symbol),
+    queryFn: () => marketService.get(a.symbol),
   });
   return (
     <>
@@ -194,10 +195,7 @@ export function Markets({
                 onClick={async () => {
                   try {
                     e("");
-                    await api("/watch", "POST", {
-                      symbol: a.symbol,
-                      enabled: !fav,
-                    });
+                    await marketService.watch(a.symbol, !fav);
                     await query.invalidateQueries({
                       queryKey: ["workspace"],
                     });
@@ -246,7 +244,7 @@ export function Portfolio({ w, markets }: { w: Row; markets: Row[] }) {
     { value, complete, allocation } = valuation(w, markets);
   const perf = useQuery({
     queryKey: ["performance"],
-    queryFn: () => api("/portfolio/performance"),
+    queryFn: marketService.performance,
   });
   return (
     <>

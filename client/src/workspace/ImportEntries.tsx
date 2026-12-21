@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { api, Form, today, useText } from "../ui";
+import { Form, today, useText } from "../ui";
 import { cat, type Row } from "./shared";
 
 import { headers, readCsv } from "./entryCsv";
+import { entryService } from "../services/entries";
 
 export function ImportEntries({ w }: { w: Row }) {
   const { t, tr, money, date } = useText();
@@ -91,7 +92,7 @@ export function ImportEntries({ w }: { w: Row }) {
         <Form
           label={t("Confirm import", "Aktarımı onayla")}
           save={async () => {
-            const result = await api("/entries/import", "POST", rows);
+            const result = await entryService.importRows(rows);
             setRows([]);
             setMessage(
               t(

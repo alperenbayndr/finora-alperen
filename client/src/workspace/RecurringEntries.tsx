@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { api, Empty, Field, Form, today, useText } from "../ui";
+import { Empty, Field, Form, today, useText } from "../ui";
 import { Amount, cat, Modal, type Row } from "./shared";
+import { entryService } from "../services/entries";
 
 export function RecurringEntries({ w }: { w: Row }) {
   const { t, tr, date, money } = useText();
@@ -15,7 +16,7 @@ export function RecurringEntries({ w }: { w: Row }) {
         )}
       </p>
       <Form
-        save={(values) => api("/recurring-entries", "POST", values)}
+        save={entryService.createRecurring}
         label={t("Add monthly transaction", "Aylık işlem ekle")}
       >
         <Field name="kind" label={t("Type", "Tür")} value="expense">
@@ -73,7 +74,7 @@ export function RecurringEntries({ w }: { w: Row }) {
             )}
           </p>
           <Form
-            save={() => api("/recurring-entries/" + remove.id, "DELETE")}
+            save={() => entryService.removeRecurring(remove.id)}
             after={() => setRemove(null)}
             label={t("Stop monthly transaction", "Aylık işlemi durdur")}
           >

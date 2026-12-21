@@ -318,17 +318,36 @@ api.delete("/budgets/:id", async (req, res) =>
     await db.budget.delete({ where: { id: req.params.id, userId: req.uid } }),
   ),
 );
+api.put("/budgets/:id", async (req, res) =>
+  res.json(
+    await db.budget.update({
+      where: { id: req.params.id, userId: req.uid },
+      data: { amount: money.parse(req.body.amount) },
+    }),
+  ),
+);
+const goal = z.object({
+  name: z.string().trim().min(1).max(80),
+  target: money,
+  date: date.transform((v) => new Date(v)),
+});
 api.post("/goals", async (req, res) => {
-  const v = z
-    .object({
-      name: z.string().trim().min(1).max(80),
-      target: money,
-      date: date.transform((v) => new Date(v)),
-    })
-    .parse(req.body);
+  const v = goal.parse(req.body);
   res
     .status(201)
     .json(await db.goal.create({ data: { ...v, userId: req.uid } }));
+});
+api.put("/goals/:id", async (req, res) =>
+  res.json(
+    await db.goal.update({
+      where: { id: req.params.id, userId: req.uid },
+      data: goal.parse(req.body),
+    }),
+  ),
+);
+api.delete("/goals/:id", async (req, res) => {
+  await db.goal.delete({ where: { id: req.params.id, userId: req.uid } });
+  res.json({ ok: true });
 });
 api.post("/goals/:id/contributions", async (req, res) => {
   const amount = money.parse(req.body.amount);

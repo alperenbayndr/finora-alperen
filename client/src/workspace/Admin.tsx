@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, Field, Form, query, useText, useError } from "../ui";
+import { Field, Form, query, useText, useError } from "../ui";
 import { type Row, Metrics, Panel } from "./shared";
+import { adminService } from "../services/admin";
 export function Admin({ w }: { w: Row }) {
   const { t, tr } = useText(),
     err = useError(),
     [msg, s] = useState("");
   const { data } = useQuery({
     queryKey: ["admin"],
-    queryFn: () => api("/admin"),
+    queryFn: adminService.overview,
   });
   async function update(path: string, v: Row) {
     try {
-      await api("/admin/" + path, "PATCH", v);
+      await adminService.patch(path, v);
       await query.invalidateQueries();
       s(t("Saved.", "Kaydedildi."));
     } catch (x) {
@@ -75,7 +76,7 @@ export function Admin({ w }: { w: Row }) {
       </Panel>
       <Panel title={t("Default categories", "Varsayılan kategoriler")}>
         <p>{w.categories.map((c: Row) => c.id).join(" · ")}</p>
-        <Form save={(v) => api("/admin/categories", "POST", v)}>
+        <Form save={adminService.createCategory}>
           <Field
             name="id"
             label={t(

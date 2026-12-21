@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { api, useError, useText } from "../ui";
+import { useError, useText } from "../ui";
 import { Panel } from "./shared";
+import { assistantService } from "../services/assistant";
 
 export function Assistant() {
   const { t, tr } = useText();
@@ -9,7 +10,7 @@ export function Assistant() {
   const [question, setQuestion] = useState("");
   const request = useMutation<{ answer: string }, Error, string>({
     mutationFn: (text) =>
-      api("/assistant", "POST", { question: text, language: tr ? "tr" : "en" }),
+      assistantService.ask({ question: text, language: tr ? "tr" : "en" }),
   });
   return (
     <Panel title={t("Finora assistant", "Finora asistanı")}>
