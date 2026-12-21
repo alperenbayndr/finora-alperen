@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useText } from "./ui";
 import { HistoryChart } from "./charts";
-import { marketService } from "./services/markets";
+import { marketService } from "../services/markets";
 export default function Preview({
   overviewAction,
   marketsAction,

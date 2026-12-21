@@ -12,11 +12,11 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { Link, useNavigate } from "react-router-dom";
-import { Brand, Lang, Icon, query, useText, useError } from "./ui";
-import { authService } from "./services/auth";
-const Simulator = lazy(() => import("./Simulator"));
-const Preview = lazy(() => import("./Preview"));
-const Character = lazy(() => import("./Character"));
+import { Brand, Lang, Icon, query, useText, useError } from "../components/ui";
+import { authService } from "../services/auth";
+const Simulator = lazy(() => import("../components/Simulator"));
+const Preview = lazy(() => import("../components/Preview"));
+const Character = lazy(() => import("../components/Character"));
 gsap.registerPlugin(ScrollTrigger);
 const features = [
   [

@@ -7,7 +7,7 @@ type Message = {
 
 import { useText, useError } from "./ui";
 import { useLocation } from "react-router-dom";
-import { assistantService } from "./services/assistant";
+import { assistantService } from "../services/assistant";
 
 function formatMessage(text: string) {
   return text.split("\n").map((line, i) => {

@@ -1,9 +1,16 @@
 import { useState } from "react";
-import { Field, Form, Empty, today, entryNote, useText } from "../ui";
-import { type Row, cat, Amount, Modal } from "./shared";
+import {
+  Field,
+  Form,
+  Empty,
+  today,
+  entryNote,
+  useText,
+} from "../../components/ui";
+import { type Row, cat, Amount, Modal } from "../../components/workspace";
 import { ImportEntries } from "./ImportEntries";
 import { RecurringEntries } from "./RecurringEntries";
-import { entryService } from "../services/entries";
+import { entryService } from "../../services/entries";
 export function Entries({ w }: { w: Row }) {
   const { t, tr, date, money } = useText(),
     [search, q] = useState(""),

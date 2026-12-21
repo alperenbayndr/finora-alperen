@@ -1,15 +1,15 @@
-import { Checkout } from "./Pricing";
+import { Checkout } from "./pages/Pricing";
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { query } from "./ui";
-import Landing from "./Landing";
-import { AssistantWidget } from "./AssistantWidget";
+import { query } from "./components/ui";
+import Landing from "./pages/Landing";
+import { AssistantWidget } from "./components/AssistantWidget";
 import "./style.css";
-const Auth = lazy(() => import("./Auth")),
-  Workspace = lazy(() => import("./Workspace")),
-  NotFound = lazy(() => import("./NotFound"));
+const Auth = lazy(() => import("./pages/Auth")),
+  Workspace = lazy(() => import("./pages/Workspace")),
+  NotFound = lazy(() => import("./pages/NotFound"));
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={query}>
     <BrowserRouter>

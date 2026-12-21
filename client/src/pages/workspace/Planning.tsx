@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { Field, Form, Empty, today, useText } from "../ui";
-import { type Row, sum, cat, Amount, Panel, Modal } from "./shared";
-import { budgetService, goalService } from "../services/planning";
+import { Field, Form, Empty, today, useText } from "../../components/ui";
+import {
+  type Row,
+  sum,
+  cat,
+  Amount,
+  Panel,
+  Modal,
+} from "../../components/workspace";
+import { budgetService, goalService } from "../../services/planning";
 export function BudgetRows({
   w,
   month,

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Field, today, useText, useError } from "./ui";
 import { Trend } from "./charts";
 import { ScenarioComparison } from "./ScenarioComparison";
-import { marketService, simulationService } from "./services/markets";
+import { marketService, simulationService } from "../services/markets";
 export default function Simulator({ entries = [] }: { entries?: any[] }) {
   const { t, tr, money, num, date } = useText(),
     error = useError();

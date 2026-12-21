@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Brand, Lang, useText } from "./ui";
+import { Brand, Lang, useText } from "../components/ui";
 
 // Shown for any address that does not match a route in main.tsx.
 export default function NotFound() {

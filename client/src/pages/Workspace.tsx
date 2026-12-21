@@ -1,5 +1,5 @@
-import Simulator from "./Simulator";
-import { Panel } from "./workspace/shared";
+import Simulator from "../components/Simulator";
+import { Panel } from "../components/workspace";
 import { Budgets, Goals } from "./workspace/Planning";
 import { Overview } from "./workspace/Overview";
 import { Entries } from "./workspace/Entries";
@@ -26,10 +26,10 @@ import {
   today,
   useText,
   useError,
-} from "./ui";
-import { authService } from "./services/auth";
-import { marketService } from "./services/markets";
-import { workspaceService } from "./services/workspace";
+} from "../components/ui";
+import { authService } from "../services/auth";
+import { marketService } from "../services/markets";
+import { workspaceService } from "../services/workspace";
 // Shared look of the sidebar links and the sign-out button.
 const sideItem =
   "flex items-center gap-3 rounded-[7px] px-3 py-2.5 text-[13px]";

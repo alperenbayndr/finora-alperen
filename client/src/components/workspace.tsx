@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode, useRef } from "react";
-import { Field, useText } from "../ui";
+import { Field, useText } from "./ui";
 export type Row = Record<string, any>;
 // Two panels side by side; 1:1 below 1000px and stacked below 760px.
 export const twoColumns =

@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Icon, Field, Form, Empty, query, useText, useError } from "../ui";
-import { Donut, HistoryChart } from "../charts";
+import {
+  Icon,
+  Field,
+  Form,
+  Empty,
+  query,
+  useText,
+  useError,
+} from "../../components/ui";
+import { Donut, HistoryChart } from "../../components/charts";
 import {
   type Row,
   sum,
@@ -11,8 +19,8 @@ import {
   Modal,
   twoColumns,
   valuation,
-} from "./shared";
-import { marketService } from "../services/markets";
+} from "../../components/workspace";
+import { marketService } from "../../services/markets";
 function TradeForm({ market }: { market: Row }) {
   const { t, money, num } = useText(),
     [order, set] = useState<Row | null>(null);
