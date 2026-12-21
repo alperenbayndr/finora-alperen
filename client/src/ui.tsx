@@ -127,18 +127,26 @@ export function Lang() {
     </button>
   );
 }
-export function Brand() {
+export function Brand({ className = "" }: { className?: string }) {
   return (
-    <Link to="/" className="brand">
+    <Link to="/" className={("brand " + className).trim()}>
       <img alt="" src="/finora-48.png" />
       Finora
     </Link>
   );
 }
-export function Icon({ name, size = 26 }: { name: string; size?: number }) {
+export function Icon({
+  name,
+  size = 26,
+  className = "",
+}: {
+  name: string;
+  size?: number;
+  className?: string;
+}) {
   return (
     <img
-      className="fin-icon"
+      className={("fin-icon " + className).trim()}
       width={size}
       height={size}
       alt=""
@@ -238,7 +246,11 @@ export function Form({
 }
 export function Empty() {
   const { t } = useText();
-  return <p className="empty">{t("No records yet.", "Henüz kayıt yok.")}</p>;
+  return (
+    <p className="py-[17px] text-[14px] text-[color:var(--muted)]">
+      {t("No records yet.", "Henüz kayıt yok.")}
+    </p>
+  );
 }
 export const today = () => new Date().toISOString().slice(0, 10);
 

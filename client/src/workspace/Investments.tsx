@@ -3,7 +3,15 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Icon, Field, Form, Empty, query, useText, useError } from "../ui";
 import { Donut, HistoryChart } from "../charts";
-import { type Row, sum, Metrics, Panel, Modal, valuation } from "./shared";
+import {
+  type Row,
+  sum,
+  Metrics,
+  Panel,
+  Modal,
+  twoColumns,
+  valuation,
+} from "./shared";
 import { marketService } from "../services/markets";
 function TradeForm({ market }: { market: Row }) {
   const { t, money, num } = useText(),
@@ -270,7 +278,7 @@ export function Portfolio({ w, markets }: { w: Row; markets: Row[] }) {
       <Link to="/app/markets" className="primary">
         {t("Trade on markets", "Piyasalarda işlem yap")} ↗
       </Link>
-      <div className="twocol">
+      <div className={twoColumns}>
         <Panel title={t("Holdings", "Varlıklarım")}>
           {w.holdings.length ? (
             w.holdings.map((h: Row) => (

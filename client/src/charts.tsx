@@ -65,7 +65,7 @@ export function Trend({
 }) {
   const { money, locale } = useText();
   return (
-    <div className="trend">
+    <div className="h-[220px] min-w-0">
       <ResponsiveContainer>
         <AreaChart
           data={rows}
@@ -135,7 +135,7 @@ export function Donut({ rows }: { rows: { name: string; value: number }[] }) {
   const { money } = useText();
   return (
     <div>
-      <div className="donut">
+      <div className="h-[220px] min-w-0">
         <ResponsiveContainer>
           <PieChart>
             <Pie

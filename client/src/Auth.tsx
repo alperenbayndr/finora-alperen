@@ -41,17 +41,25 @@ export default function Auth({
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) });
   return (
-    <main className="authpage">
-      <div className="authnav">
+    <main className="grid min-h-[100svh] grid-cols-[1fr_1fr] bg-[#0b1425] max-[760px]:grid-cols-[1fr]">
+      <div className="absolute left-[5%] right-[5%] top-[30px] z-[2] flex justify-between">
         <Brand />
         <Lang />
       </div>
-      <div className="authart">
-        <img alt="" src="/media/guide.webp" />
-        <div>Finora</div>
+      <div className="relative overflow-hidden bg-[radial-gradient(at_bottom,#4569a7,#101c35_60%,#080d18)] max-[760px]:hidden">
+        <img
+          alt=""
+          src="/media/guide.webp"
+          className="absolute bottom-[-5%] h-[84%] w-full object-contain object-bottom"
+        />
+        <div className="absolute bottom-[3%] left-[4%] text-[length:12.5vw] font-extrabold tracking-[-0.1em]">
+          Finora
+        </div>
       </div>
-      <div className="authbox">
-        <h1>{title}</h1>
+      <div className="self-center pb-[60px] pl-[6vw] pr-[8vw] pt-[100px] max-[760px]:px-[7vw] max-[760px]:pb-[60px] max-[760px]:pt-[110px] [&_.form]:my-[28px] [&_.form]:grid [&_.form]:grid-cols-[1fr]">
+        <h1 className="mb-[18px] text-[length:clamp(38px,4.6vw,70px)]">
+          {title}
+        </h1>
         {mode === "register" && (
           <p>
             {t(
@@ -144,7 +152,7 @@ export default function Auth({
           </button>
           <output role="status">{msg}</output>
         </form>
-        <div className="authlinks">
+        <div className="flex gap-[20px] text-[13px] max-[760px]:flex-wrap">
           {mode === "login" ? (
             <>
               <Link to="/forgot">

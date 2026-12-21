@@ -1,6 +1,9 @@
 import { useEffect, type ReactNode, useRef } from "react";
 import { Field, useText } from "../ui";
 export type Row = Record<string, any>;
+// Two panels side by side; 1:1 below 1000px and stacked below 760px.
+export const twoColumns =
+  "grid grid-cols-[1.4fr_1fr] gap-[16px] max-[1000px]:grid-cols-[1fr_1fr] max-[760px]:grid-cols-[1fr]";
 export const sum = (rows: Row[], field: string) =>
   rows.reduce((s, r) => s + Number(r[field]), 0);
 export function cat(w: Row, id: string, tr: boolean) {
@@ -47,7 +50,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="panel">
+    <section className="mx-0 mb-4 mt-0 min-w-0 rounded-[10px] border border-solid border-[color:var(--line)] bg-[var(--panel)] p-[22px] print:border-[#ccc] print:bg-white [&_.form]:my-[14px] [&_details]:py-2.5 [&_h2]:mb-[17px] [&_h2]:text-[21px] [&_h2]:tracking-[-0.035em] [&_small]:text-[color:var(--muted)] print:[&_small]:text-[#555] [&_summary]:cursor-pointer">
       <h2>{title}</h2>
       {children}
     </section>

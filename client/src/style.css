@@ -1,3 +1,4 @@
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 @font-face {
@@ -178,9 +179,7 @@ em {
 }
 .sectionline,
 .lineitem,
-.toolbar,
-.worktop,
-.worktitle {
+.toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -539,60 +538,6 @@ footer > small {
   margin-top: 60px;
   color: #9baac2;
 }
-.authpage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 100svh;
-  background: #0b1425;
-}
-.authnav {
-  position: absolute;
-  z-index: 2;
-  top: 30px;
-  left: 5%;
-  right: 5%;
-  display: flex;
-  justify-content: space-between;
-}
-.authart {
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(at bottom, #4569a7, #101c35 60%, #080d18);
-}
-.authart img {
-  position: absolute;
-  bottom: -5%;
-  height: 84%;
-  width: 100%;
-  object-fit: contain;
-  object-position: bottom;
-}
-.authart div {
-  position: absolute;
-  bottom: 3%;
-  left: 4%;
-  font-size: 12.5vw;
-  font-weight: 800;
-  letter-spacing: -0.1em;
-}
-.authbox {
-  align-self: center;
-  padding: 100px 8vw 60px 6vw;
-}
-.authbox h1 {
-  font-size: clamp(38px, 4.6vw, 70px);
-  margin-bottom: 18px;
-}
-.authbox .form {
-  display: grid;
-  grid-template-columns: 1fr;
-  margin: 28px 0;
-}
-.authlinks {
-  display: flex;
-  gap: 20px;
-  font-size: 13px;
-}
 .form {
   display: flex;
   flex-wrap: wrap;
@@ -652,13 +597,6 @@ output {
 output:empty {
   display: none;
 }
-.workspace {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  min-height: 100svh;
-  background: var(--bg);
-  color: var(--ink);
-}
 .day {
   --bg: #f1f4f8;
   --panel: #fff;
@@ -666,86 +604,10 @@ output:empty {
   --muted: #546680;
   --field: #fafbfe;
 }
-.workspace aside {
-  height: 100svh;
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  padding: 27px 16px;
-  background: var(--panel);
-  border-right: 1px solid var(--line);
-  overflow: auto;
-}
-.workspace aside > .brand {
-  margin: 0 9px 9px;
-}
-.workspace aside nav {
-  display: grid;
-  gap: 3px;
-}
-.workspace aside nav a,
-.workspace aside > button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-radius: 7px;
-  padding: 10px 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.workspace aside nav a.active {
-  background: #4169ff20;
-  color: var(--ink);
-}
-.workspace aside > button {
-  margin-top: auto;
-}
-.workspace main {
-  padding: 0 clamp(18px, 3vw, 56px) 55px;
-  max-width: 1650px;
-  width: 100%;
-  margin: auto;
-  align-self: start;
-  margin-top: 0;
-}
-.worktop {
-  height: 68px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-}
-.worktop > div {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.worktitle {
-  margin: 32px 0 24px;
-}
-.worktitle h1 {
-  font-size: clamp(34px, 3.7vw, 62px);
-  margin-top: 4px;
-}
-.worktitle small,
-.panel small,
 .preview-main small,
 .metrics span,
 .lineitem small {
   color: var(--muted);
-}
-.balance {
-  background: radial-gradient(at 92% 0%, #4069d9, transparent 65%), #193276;
-  border-radius: 12px;
-  color: #fff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 25px 30px;
-}
-.balance h2 {
-  font-size: clamp(30px, 3.8vw, 58px);
-  margin-top: 8px;
 }
 .metrics {
   display: flex;
@@ -770,31 +632,9 @@ output:empty {
   overflow-wrap: anywhere;
   margin-top: 6px;
 }
-.twocol {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 16px;
-}
-.panel {
-  min-width: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 22px;
-  margin: 0 0 16px;
-}
-.panel h2,
 dialog h2 {
   font-size: 21px;
   margin-bottom: 17px;
-}
-.panel .form {
-  margin: 14px 0;
-}
-.trend,
-.donut {
-  height: 220px;
-  min-width: 0;
 }
 .lineitem {
   border-bottom: 1px solid var(--line);
@@ -818,11 +658,6 @@ progress {
   accent-color: #5279ff;
   width: 100%;
   height: 9px;
-}
-.empty {
-  color: var(--muted);
-  padding: 17px 0;
-  font-size: 14px;
 }
 .toolbar {
   justify-content: flex-start;
@@ -908,9 +743,6 @@ dialog h2 {
   filter: grayscale(1);
   opacity: 0.55;
 }
-.mobilemenu {
-  display: none;
-}
 .loading {
   padding: 10vh 8vw;
 }
@@ -922,12 +754,6 @@ dialog h2 {
 }
 .simbox .metrics strong {
   color: inherit;
-}
-.panel summary {
-  cursor: pointer;
-}
-.panel details {
-  padding: 10px 0;
 }
 @keyframes pulse {
   to {
@@ -954,15 +780,6 @@ dialog h2 {
   .hero-right .textbtn {
     display: flex;
     margin: 3px 0;
-  }
-  .workspace {
-    grid-template-columns: 176px 1fr;
-  }
-  .workspace aside {
-    padding: 22px 8px;
-  }
-  .twocol {
-    grid-template-columns: 1fr 1fr;
   }
   .marketrow > small {
     max-width: 130px;
@@ -1065,40 +882,6 @@ dialog h2 {
   .preview-main .historychart {
     height: 180px;
   }
-  .authpage {
-    grid-template-columns: 1fr;
-  }
-  .authart {
-    display: none;
-  }
-  .authbox {
-    padding: 110px 7vw 60px;
-  }
-  .workspace {
-    display: block;
-  }
-  .workspace aside {
-    display: none;
-  }
-  .workspace aside.open {
-    display: flex;
-    position: fixed;
-    top: 58px;
-    bottom: 0;
-    left: 0;
-    width: 230px;
-    height: calc(100svh - 58px);
-    z-index: 10;
-  }
-  .mobilemenu {
-    display: inline-flex;
-  }
-  .worktop {
-    height: 58px;
-  }
-  .twocol {
-    grid-template-columns: 1fr;
-  }
   .metrics > div {
     flex-basis: 44%;
   }
@@ -1119,15 +902,8 @@ dialog h2 {
   .form .check {
     flex-basis: 100%;
   }
-  .balance img {
-    width: 62px;
-    height: 62px;
-  }
   .toolbar .primary {
     margin-left: 0;
-  }
-  .authlinks {
-    flex-wrap: wrap;
   }
   footer > img {
     opacity: 0.55;
@@ -1178,9 +954,6 @@ dialog h2 {
   .tablewrap {
     font-size: 12px;
   }
-  .worktitle {
-    margin: 22px 0;
-  }
   .simbox .form {
     display: grid;
     grid-template-columns: 1fr;
@@ -1205,23 +978,14 @@ dialog h2 {
   }
 }
 @media print {
-  body,
-  .workspace,
-  .workspace main {
+  body {
     background: white !important;
     color: #111 !important;
     display: block;
     max-width: none;
   }
-  .workspace aside,
-  .worktop,
-  .no-print,
-  .worktitle > img {
+  .no-print {
     display: none !important;
-  }
-  .panel {
-    background: white;
-    border-color: #ccc;
   }
   .metrics {
     break-inside: avoid;
@@ -1233,8 +997,7 @@ dialog h2 {
     break-inside: avoid;
   }
   .tablewrap th,
-  .metrics span,
-  .panel small {
+  .metrics span {
     color: #555;
   }
 }
@@ -1326,9 +1089,6 @@ dialog h2 {
 }
 .metrics strong {
   letter-spacing: -0.043em;
-}
-.workspace .panel h2 {
-  letter-spacing: -0.035em;
 }
 footer .footer-sculpture {
   position: absolute;

@@ -2,7 +2,15 @@ import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { Icon, Empty, today, entryNote, useText } from "../ui";
 import { Trend, Donut } from "../charts";
-import { type Row, sum, cat, Metrics, Panel, valuation } from "./shared";
+import {
+  type Row,
+  sum,
+  cat,
+  Metrics,
+  Panel,
+  twoColumns,
+  valuation,
+} from "./shared";
 import { BudgetRows } from "./Planning";
 import { Assistant } from "./Assistant";
 import { MonthlySummary } from "./MonthlySummary";
@@ -60,10 +68,10 @@ export function Overview({
   const upcoming = (w.recurringEntries ?? []).slice(0, 5);
   return (
     <>
-      <div className="balance">
+      <div className="flex items-center justify-between rounded-[12px] px-[30px] py-[25px] text-white [background:radial-gradient(at_92%_0%,#4069d9,transparent_65%),#193276]">
         <div>
           <small>{t("Personal balance", "Kişisel bakiye")}</small>
-          <h2>
+          <h2 className="mt-[8px] text-[length:clamp(30px,3.8vw,58px)]">
             {money(
               sum(
                 w.entries.filter((r: Row) => r.kind === "income"),
@@ -76,7 +84,11 @@ export function Overview({
             )}
           </h2>
         </div>
-        <Icon name="coins" size={90} />
+        <Icon
+          name="coins"
+          size={90}
+          className="max-[760px]:h-[62px] max-[760px]:w-[62px]"
+        />
       </div>
       <Metrics
         items={[
@@ -99,7 +111,7 @@ export function Overview({
           ],
         ]}
       />
-      <div className="twocol">
+      <div className={twoColumns}>
         <Panel title={t("Income & expenses", "Gelir ve giderler")}>
           <Trend
             rows={months}
@@ -111,7 +123,7 @@ export function Overview({
           {categories.length ? <Donut rows={categories} /> : <Empty />}
         </Panel>
       </div>
-      <div className="twocol">
+      <div className={twoColumns}>
         <Panel title={t("Recent transactions", "Son işlemler")}>
           {w.entries.length ? (
             w.entries.slice(0, 5).map((r: Row) => (
@@ -138,7 +150,7 @@ export function Overview({
           <BudgetRows w={w} month={month} />
         </Panel>
       </div>
-      <div className="twocol">
+      <div className={twoColumns}>
         <Panel title={t("Asset allocation", "Varlık dağılımı")}>
           {complete ? (
             <Donut rows={allocation} />
