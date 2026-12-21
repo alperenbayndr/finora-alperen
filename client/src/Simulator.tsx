@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, Field, today, useText, useError } from "./ui";
+import { Field, today, useText, useError } from "./ui";
 import { Trend } from "./charts";
 import { ScenarioComparison } from "./ScenarioComparison";
+import { marketService, simulationService } from "./services/markets";
 export default function Simulator({ entries = [] }: { entries?: any[] }) {
   const { t, tr, money, num, date } = useText(),
     error = useError();
   const { data: markets = [] } = useQuery({
     queryKey: ["markets"],
-    queryFn: () => api("/markets"),
+    queryFn: marketService.list,
   });
   const [result, set] = useState<any>(),
     [err, e] = useState(""),
@@ -27,11 +28,9 @@ export default function Simulator({ entries = [] }: { entries?: any[] }) {
           set(null);
           try {
             set(
-              await api(
-                "/simulations" + (mode ? "/entries" : ""),
-                "POST",
-                mode ? { symbol: v.symbol, ids } : v,
-              ),
+              await (mode
+                ? simulationService.fromEntries(String(v.symbol), ids)
+                : simulationService.single(v)),
             );
           } catch (x) {
             e(error(x));

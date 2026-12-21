@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { api, Field, Form, Empty, today, entryNote, useText } from "../ui";
+import { Field, Form, Empty, today, entryNote, useText } from "../ui";
 import { type Row, cat, Amount, Modal } from "./shared";
 import { ImportEntries } from "./ImportEntries";
 import { RecurringEntries } from "./RecurringEntries";
+import { entryService } from "../services/entries";
 export function Entries({ w }: { w: Row }) {
   const { t, tr, date, money } = useText(),
     [search, q] = useState(""),
@@ -155,11 +156,9 @@ export function Entries({ w }: { w: Row }) {
         >
           <Form
             save={(v) =>
-              api(
-                "/entries" + (editing.id ? "/" + editing.id : ""),
-                editing.id ? "PUT" : "POST",
-                v,
-              )
+              editing.id
+                ? entryService.update(editing.id, v)
+                : entryService.create(v)
             }
             after={() => edit(null)}
             label={
@@ -213,7 +212,7 @@ export function Entries({ w }: { w: Row }) {
             {del.note} · {money(del.amount)}
           </p>
           <Form
-            save={() => api("/entries/" + del.id, "DELETE")}
+            save={() => entryService.remove(del.id)}
             label={t("Confirm deletion", "Silmeyi onayla")}
             after={() => d(null)}
           >

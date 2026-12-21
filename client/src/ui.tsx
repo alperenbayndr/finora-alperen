@@ -3,7 +3,7 @@ import { initReactI18next, useTranslation } from "react-i18next";
 import type { FormEvent, ReactNode } from "react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { QueryClient } from "@tanstack/react-query";
+import { query } from "./services/http";
 void i18n.use(initReactI18next).init({
   lng: localStorage.getItem("finora.lang") === "tr" ? "tr" : "en",
   fallbackLng: "en",
@@ -49,27 +49,7 @@ export function useText() {
       }),
   };
 }
-export const query = new QueryClient({
-  defaultOptions: {
-    queries: { retry: false, staleTime: 30000, refetchOnWindowFocus: false },
-  },
-});
-export async function api(path: string, method = "GET", data?: unknown) {
-  const res = await fetch("/api" + path, {
-    method,
-    credentials: "include",
-    headers: { "Content-Type": "application/json", "x-finora-request": "1" },
-    body: data === undefined ? undefined : JSON.stringify(data),
-  });
-  if (!res.ok) {
-    let code = "server";
-    try {
-      code = (await res.json()).error;
-    } catch {}
-    throw Error(code);
-  }
-  return res.json();
-}
+export { query };
 const messages: Record<string, [string, string]> = {
   invalid: ["Check the highlighted values.", "Alanları kontrol edin."],
   conflict: [

@@ -9,7 +9,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { api, Field, Form, today, useText } from "./ui";
+import { Field, Form, today, useText } from "./ui";
+import { simulationService } from "./services/markets";
 
 type Asset = { symbol: string; tr: string; en: string };
 type Simulation = {
@@ -61,7 +62,7 @@ export function ScenarioComparison({ markets }: { markets: Asset[] }) {
           save={async (values) => {
             if (symbols.length < 2) throw Error("comparisonAssets");
             setResults([]);
-            const comparison = await api("/simulations/compare", "POST", {
+            const comparison = await simulationService.compare({
               ...values,
               symbols,
             });

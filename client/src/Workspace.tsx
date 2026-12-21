@@ -17,7 +17,6 @@ import {
 } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  api,
   Brand,
   Lang,
   Icon,
@@ -28,6 +27,9 @@ import {
   useText,
   useError,
 } from "./ui";
+import { authService } from "./services/auth";
+import { marketService } from "./services/markets";
+import { workspaceService } from "./services/workspace";
 const nav = [
   ["overview", "Overview", "Genel bakış"],
   ["entries", "Transactions", "İşlemler"],
@@ -53,10 +55,10 @@ export default function Workspace() {
     data: w,
     isLoading,
     error: problem,
-  } = useQuery({ queryKey: ["workspace"], queryFn: () => api("/workspace") });
+  } = useQuery({ queryKey: ["workspace"], queryFn: workspaceService.get });
   const market = useQuery({
     queryKey: ["markets"],
-    queryFn: () => api("/markets"),
+    queryFn: marketService.list,
     enabled: !!w,
     refetchInterval: 180000,
   });
@@ -114,7 +116,7 @@ export default function Workspace() {
     ) : section === "profile" ? (
       <Panel title={t("Personal details", "Kişisel bilgiler")}>
         <p>{w.account.email}</p>
-        <Form save={(v) => api("/auth/me", "PATCH", v)}>
+        <Form save={authService.updateProfile}>
           <Field name="name" label={t("Name", "Ad")} value={w.account.name} />
         </Form>
         <Link to="/forgot">{t("Reset password", "Şifreyi sıfırla")}</Link>
@@ -145,7 +147,7 @@ export default function Workspace() {
         <button
           onClick={async () => {
             try {
-              await api("/auth/logout", "POST");
+              await authService.logout();
               query.clear();
               n("/");
             } catch (x) {
