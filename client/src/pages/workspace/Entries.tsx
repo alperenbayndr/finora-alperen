@@ -1,9 +1,23 @@
 import { useState } from "react";
-import { Field, Form, Empty, today, entryNote, useText } from "../ui";
-import { type Row, cat, Amount, Modal } from "./shared";
+import {
+  Field,
+  Form,
+  Empty,
+  today,
+  entryNote,
+  useText,
+} from "../../components/ui";
+import {
+  type Row,
+  cat,
+  Amount,
+  Modal,
+  toolbar,
+  tableWrap,
+} from "../../components/workspace";
 import { ImportEntries } from "./ImportEntries";
 import { RecurringEntries } from "./RecurringEntries";
-import { entryService } from "../services/entries";
+import { entryService } from "../../services/entries";
 export function Entries({ w }: { w: Row }) {
   const { t, tr, date, money } = useText(),
     [search, q] = useState(""),
@@ -32,7 +46,7 @@ export function Entries({ w }: { w: Row }) {
   const [tools, setTools] = useState<"import" | "recurring" | null>(null);
   return (
     <>
-      <div className="toolbar">
+      <div className={toolbar}>
         <input
           placeholder={t("Search transactions", "İşlem ara")}
           aria-label={t("Search", "Ara")}
@@ -69,7 +83,7 @@ export function Entries({ w }: { w: Row }) {
           {t("Add transaction", "İşlem ekle")} +
         </button>
       </div>
-      <div className="toolbar">
+      <div className={toolbar}>
         <button className="soft" onClick={() => setTools("import")}>
           {t("Import CSV", "CSV içe aktar")}
         </button>
@@ -93,7 +107,7 @@ export function Entries({ w }: { w: Row }) {
           )}
         </Modal>
       )}
-      <div className="tablewrap">
+      <div className={tableWrap}>
         <table>
           <thead>
             <tr>
@@ -136,12 +150,20 @@ export function Entries({ w }: { w: Row }) {
         </table>
         {!rows.length && <Empty />}
       </div>
-      <div className="pager">
-        <button disabled={!current} onClick={() => p(current - 1)}>
+      <div className="my-[15px] flex items-center justify-end gap-[10px]">
+        <button
+          className="soft"
+          disabled={!current}
+          onClick={() => p(current - 1)}
+        >
           ←
         </button>{" "}
         {current + 1} / {max + 1}{" "}
-        <button disabled={current === max} onClick={() => p(current + 1)}>
+        <button
+          className="soft"
+          disabled={current === max}
+          onClick={() => p(current + 1)}
+        >
           →
         </button>
       </div>

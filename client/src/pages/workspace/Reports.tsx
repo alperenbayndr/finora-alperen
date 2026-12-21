@@ -1,6 +1,16 @@
 import { useState } from "react";
-import { today, useText } from "../ui";
-import { type Row, sum, cat, Amount, Metrics, Panel } from "./shared";
+import { today, useText } from "../../components/ui";
+import {
+  type Row,
+  sum,
+  cat,
+  Amount,
+  Metrics,
+  Panel,
+  lineItem,
+  toolbar,
+  tableWrap,
+} from "../../components/workspace";
 export function Reports({ w }: { w: Row }) {
   const { t, tr, money, date } = useText(),
     [from, f] = useState(today().slice(0, 7) + "-01"),
@@ -64,7 +74,7 @@ export function Reports({ w }: { w: Row }) {
   }
   return (
     <>
-      <div className="toolbar no-print">
+      <div className={toolbar + " print:!hidden"}>
         <label>
           {t("From", "Başlangıç")}
           <input
@@ -129,7 +139,7 @@ export function Reports({ w }: { w: Row }) {
           );
           return (
             v > 0 && (
-              <div className="lineitem" key={c.id}>
+              <div className={lineItem} key={c.id}>
                 <span>{c[tr ? "tr" : "en"]}</span>
                 <b>{money(v)}</b>
               </div>
@@ -137,7 +147,7 @@ export function Reports({ w }: { w: Row }) {
           );
         })}
       </Panel>
-      <div className="tablewrap">
+      <div className={tableWrap}>
         <table>
           <thead>
             <tr>

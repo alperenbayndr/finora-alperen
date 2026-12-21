@@ -5,7 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { db } from "../src/models/db";
 import { env } from "../src/config/env";
 import { nextMonth } from "../src/services/recurring";
-import { readCsv } from "../../client/src/workspace/entryCsv";
+import { readCsv } from "../../client/src/utils/entryCsv";
 const root = "http://127.0.0.1:" + env.PORT + "/api",
   origin = env.APP_ORIGIN;
 if (!["localhost", "127.0.0.1"].includes(new URL(env.DATABASE_URL).hostname))

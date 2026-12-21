@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Field, today, useText, useError } from "./ui";
 import { Trend } from "./charts";
 import { ScenarioComparison } from "./ScenarioComparison";
-import { marketService, simulationService } from "./services/markets";
+import { marketService, simulationService } from "../services/markets";
+import { metricsRow } from "./workspace";
 export default function Simulator({ entries = [] }: { entries?: any[] }) {
   const { t, tr, money, num, date } = useText(),
     error = useError();
@@ -17,7 +18,7 @@ export default function Simulator({ entries = [] }: { entries?: any[] }) {
     [mode, m] = useState(false),
     [ids, choose] = useState<string[]>([]);
   return (
-    <div className="simbox">
+    <div className="simbox max-[480px]:[&_.form]:grid max-[480px]:[&_.form]:grid-cols-[1fr]">
       <form
         className="form"
         onSubmit={async (ev) => {
@@ -111,8 +112,8 @@ export default function Simulator({ entries = [] }: { entries?: any[] }) {
         {err && <output role="alert">{err}</output>}
       </form>
       {result && (
-        <div className="simresult" aria-live="polite">
-          <div className="metrics">
+        <div className="simresult pt-[28px]" aria-live="polite">
+          <div className={metricsRow}>
             <div>
               {t("Initial investment", "Başlangıç yatırımı")}
               <strong>{money(result.initial)}</strong>

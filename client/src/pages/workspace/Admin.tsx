@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Field, Form, query, useText, useError } from "../ui";
-import { type Row, Metrics, Panel } from "./shared";
-import { adminService } from "../services/admin";
+import { Field, Form, query, useText, useError } from "../../components/ui";
+import { type Row, Metrics, Panel, lineItem } from "../../components/workspace";
+import { adminService } from "../../services/admin";
 export function Admin({ w }: { w: Row }) {
   const { t, tr } = useText(),
     err = useError(),
@@ -33,7 +33,7 @@ export function Admin({ w }: { w: Row }) {
       <output>{msg}</output>
       <Panel title={t("Users", "Kullanıcılar")}>
         {data.users.map((u: Row) => (
-          <div className="lineitem" key={u.id}>
+          <div className={lineItem} key={u.id}>
             <span>
               {u.name}
               <small>{u.email}</small>

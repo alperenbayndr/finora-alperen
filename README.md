@@ -50,7 +50,10 @@ Express validates the session against PostgreSQL on every protected call. JWTs l
 
 | Location | Responsibility |
 | --- | --- |
-| client/src | Landing, character rig, bilingual UI, forms, charts and authenticated workspace |
+| client/src/pages | Route-level screens: landing, sign-in, workspace shell, pricing/checkout, 404; pages/workspace holds the workspace sections |
+| client/src/components | Reusable UI: form fields, panels and dialogs, charts, character rig, simulator, assistant widget |
+| client/src/services | API layer: fetch wrapper, shared query cache and one module per backend area |
+| client/src/utils | Pure helpers such as CSV parsing for transaction import |
 | client/public | Local fonts and licence, WebP icon sets, two skinned GLB models and fallback images |
 | server/src/routes | Identity, personal finance, markets, simulation and administration endpoints |
 | server/src/controllers | Virtual trade execution and idempotent replay |

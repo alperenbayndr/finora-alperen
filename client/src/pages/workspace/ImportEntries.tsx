@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Form, today, useText } from "../ui";
-import { cat, type Row } from "./shared";
+import { Form, today, useText } from "../../components/ui";
+import { cat, type Row, tableWrap } from "../../components/workspace";
 
-import { headers, readCsv } from "./entryCsv";
-import { entryService } from "../services/entries";
+import { headers, readCsv } from "../../utils/entryCsv";
+import { entryService } from "../../services/entries";
 
 export function ImportEntries({ w }: { w: Row }) {
   const { t, tr, money, date } = useText();
@@ -103,7 +103,7 @@ export function ImportEntries({ w }: { w: Row }) {
           }}
         >
           <div
-            className="tablewrap"
+            className={tableWrap}
             style={{ maxHeight: "40vh", overflow: "auto" }}
           >
             <table>

@@ -1,7 +1,13 @@
 import { useState } from "react";
-import { Empty, Field, Form, today, useText } from "../ui";
-import { Amount, cat, Modal, type Row } from "./shared";
-import { entryService } from "../services/entries";
+import { Empty, Field, Form, today, useText } from "../../components/ui";
+import {
+  Amount,
+  cat,
+  Modal,
+  type Row,
+  lineItem,
+} from "../../components/workspace";
+import { entryService } from "../../services/entries";
 
 export function RecurringEntries({ w }: { w: Row }) {
   const { t, tr, date, money } = useText();
@@ -47,7 +53,7 @@ export function RecurringEntries({ w }: { w: Row }) {
       </Form>
       {rules.length ? (
         rules.map((r) => (
-          <div className="lineitem" key={r.id}>
+          <div className={lineItem} key={r.id}>
             <span>
               {r.note || cat(w, r.categoryId, tr)}
               <small>

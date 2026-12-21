@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useError, useText } from "../ui";
-import { Panel } from "./shared";
-import { assistantService } from "../services/assistant";
+import { useError, useText } from "../../components/ui";
+import { Panel } from "../../components/workspace";
+import { assistantService } from "../../services/assistant";
 
 export function Assistant() {
   const { t, tr } = useText();

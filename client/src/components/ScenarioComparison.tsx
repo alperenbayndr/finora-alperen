@@ -10,7 +10,8 @@ import {
   YAxis,
 } from "recharts";
 import { Field, Form, today, useText } from "./ui";
-import { simulationService } from "./services/markets";
+import { simulationService } from "../services/markets";
+import { tableWrap } from "./workspace";
 
 type Asset = { symbol: string; tr: string; en: string };
 type Simulation = {
@@ -42,7 +43,7 @@ export function ScenarioComparison({ markets }: { markets: Asset[] }) {
     String(a.date).localeCompare(String(b.date)),
   );
   return (
-    <details className="simbox">
+    <details className="simbox max-[480px]:[&_.form]:grid max-[480px]:[&_.form]:grid-cols-[1fr]">
       <summary>
         {t("Compare monthly investments", "Aylık yatırımları karşılaştır")}
       </summary>
@@ -154,7 +155,7 @@ export function ScenarioComparison({ markets }: { markets: Asset[] }) {
       )}
       {!!results.length && (
         <div aria-live="polite">
-          <div className="tablewrap">
+          <div className={tableWrap}>
             <table>
               <thead>
                 <tr>

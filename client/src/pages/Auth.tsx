@@ -3,8 +3,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Brand, Lang, query, useText, useError } from "./ui";
-import { authService } from "./services/auth";
+import { Brand, Lang, query, useText, useError } from "../components/ui";
+import { authService } from "../services/auth";
 export default function Auth({
   mode,
 }: {

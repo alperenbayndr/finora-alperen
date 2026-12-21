@@ -1,8 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Icon, Field, Form, Empty, query, useText, useError } from "../ui";
-import { Donut, HistoryChart } from "../charts";
+import {
+  Icon,
+  Field,
+  Form,
+  Empty,
+  query,
+  useText,
+  useError,
+} from "../../components/ui";
+import { Donut, HistoryChart } from "../../components/charts";
 import {
   type Row,
   sum,
@@ -11,8 +19,10 @@ import {
   Modal,
   twoColumns,
   valuation,
-} from "./shared";
-import { marketService } from "../services/markets";
+  lineItem,
+  toolbar,
+} from "../../components/workspace";
+import { marketService } from "../../services/markets";
 function TradeForm({ market }: { market: Row }) {
   const { t, money, num } = useText(),
     [order, set] = useState<Row | null>(null);
@@ -116,6 +126,12 @@ function MarketDetail({ a }: { a: Row }) {
     </>
   );
 }
+// One row of the market list. The list is a size container, so the row
+// reflows by the width of the list (@container), not of the whole window.
+const marketRow =
+  "grid grid-cols-[34px_minmax(0,1fr)_218px] items-center gap-[12px] py-[14px] [border-bottom:1px_solid_var(--line)] max-[760px]:flex-wrap [@container(max-width:730px)]:grid-cols-[34px_minmax(0,1fr)] [@container(max-width:730px)]:gap-y-[3px] [@container(max-width:495px)]:gap-x-[6px] [&>button[aria-pressed=false]]:opacity-[0.55] [&>button[aria-pressed=false]]:[filter:grayscale(1)] [&_small]:text-right [&_small]:tabular-nums [&>small]:m-0 [&>small]:max-w-none [&>small]:text-[12px] [&>small]:text-[color:var(--muted)] [@container(max-width:730px)]:[&>small]:col-start-2 [@container(max-width:730px)]:[&>small]:text-[11px]";
+const marketLink =
+  "grid min-w-0 flex-1 grid-cols-[100px_minmax(0,1fr)_minmax(132px,0.85fr)_74px] items-center justify-between gap-[12px] max-[480px]:gap-[6px] [@container(max-width:495px)]:!grid-cols-[minmax(0,1fr)_auto] [@container(max-width:495px)]:!gap-[2px_6px] [&>b]:flex [&>b]:items-center [&>b]:gap-[8px] [@container(max-width:495px)]:[&>b]:gap-[5px] [@container(max-width:495px)]:[&>b]:text-[13px] [&>b_img]:h-[31px] [&>b_img]:w-[31px] [&>b_img]:object-contain max-[480px]:[&>b_img]:h-[25px] max-[480px]:[&>b_img]:w-[25px] [@container(max-width:495px)]:[&>b_img]:!h-[23px] [@container(max-width:495px)]:[&>b_img]:!w-[23px] [&_span]:max-w-none [&_span]:text-[12px] [&_span]:text-[color:var(--muted)] [&_span]:[overflow-wrap:anywhere] [@container(max-width:495px)]:[&_span]:col-start-1 [@container(max-width:495px)]:[&_span]:row-start-2 [&_strong]:text-right [&_strong]:tabular-nums [@container(max-width:495px)]:[&_strong]:col-start-2 [@container(max-width:495px)]:[&_strong]:row-start-1 [@container(max-width:495px)]:[&_strong]:text-[length:clamp(12px,4cqw,15px)]";
 export function Markets({
   w,
   markets,
@@ -156,7 +172,7 @@ export function Markets({
   });
   return (
     <>
-      <div className="toolbar">
+      <div className={toolbar}>
         <input
           aria-label={t("Search assets", "Varlık ara")}
           placeholder={t("Search assets", "Varlık ara")}
@@ -192,11 +208,11 @@ export function Markets({
               )}
         </p>
       )}
-      <div className="marketlist">
+      <div className="[container-type:inline-size]">
         {filteredMarkets.map((a) => {
           const fav = w.watches.some((v: Row) => v.symbol === a.symbol);
           return (
-            <div className="marketrow" key={a.symbol}>
+            <div className={marketRow} key={a.symbol}>
               <button
                 aria-pressed={fav}
                 aria-label={t("Watch", "İzle") + " " + a.symbol}
@@ -214,7 +230,7 @@ export function Markets({
               >
                 <Icon name="watch" size={22} />
               </button>
-              <Link to={"/app/markets/" + a.symbol}>
+              <Link to={"/app/markets/" + a.symbol} className={marketLink}>
                 <b>
                   <img src={"/media/assets/" + a.symbol + ".webp"} alt="" />
                   {a.symbol}
@@ -283,7 +299,7 @@ export function Portfolio({ w, markets }: { w: Row; markets: Row[] }) {
           {w.holdings.length ? (
             w.holdings.map((h: Row) => (
               <Link
-                className="lineitem"
+                className={lineItem}
                 to={"/app/markets/" + h.symbol}
                 key={h.symbol}
               >
@@ -323,7 +339,7 @@ export function Portfolio({ w, markets }: { w: Row; markets: Row[] }) {
       <Panel title={t("Trade history", "İşlem geçmişi")}>
         {w.trades.length ? (
           w.trades.map((r: Row) => (
-            <div className="lineitem" key={r.id}>
+            <div className={lineItem} key={r.id}>
               <span>
                 {date(r.createdAt)} ·{" "}
                 {r.side === "buy" ? t("Buy", "Al") : t("Sell", "Sat")} ·{" "}

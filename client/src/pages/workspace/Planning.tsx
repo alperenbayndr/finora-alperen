@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { Field, Form, Empty, today, useText } from "../ui";
-import { type Row, sum, cat, Amount, Panel, Modal } from "./shared";
-import { budgetService, goalService } from "../services/planning";
+import { Field, Form, Empty, today, useText } from "../../components/ui";
+import {
+  type Row,
+  sum,
+  cat,
+  Amount,
+  Panel,
+  Modal,
+} from "../../components/workspace";
+import { budgetService, goalService } from "../../services/planning";
 export function BudgetRows({
   w,
   month,
@@ -32,7 +39,7 @@ export function BudgetRows({
         spent = amounts(month),
         pct = (spent / Number(b.amount)) * 100;
       return (
-        <div className="progressrow" key={b.id}>
+        <div className="my-[18px] [&_.sectionline]:text-[13px]" key={b.id}>
           <div className="sectionline">
             <b>{cat(w, b.categoryId, tr)}</b>
             <span>

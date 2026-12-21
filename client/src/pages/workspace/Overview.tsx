@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
-import { Icon, Empty, today, entryNote, useText } from "../ui";
-import { Trend, Donut } from "../charts";
+import { Icon, Empty, today, entryNote, useText } from "../../components/ui";
+import { Trend, Donut } from "../../components/charts";
 import {
   type Row,
   sum,
@@ -10,7 +10,8 @@ import {
   Panel,
   twoColumns,
   valuation,
-} from "./shared";
+  lineItem,
+} from "../../components/workspace";
 import { BudgetRows } from "./Planning";
 import { Assistant } from "./Assistant";
 import { MonthlySummary } from "./MonthlySummary";
@@ -127,7 +128,7 @@ export function Overview({
         <Panel title={t("Recent transactions", "Son işlemler")}>
           {w.entries.length ? (
             w.entries.slice(0, 5).map((r: Row) => (
-              <div className="lineitem" key={r.id}>
+              <div className={lineItem} key={r.id}>
                 <span>
                   {entryNote(
                     r.note,
@@ -163,7 +164,7 @@ export function Overview({
             (featured.length ? (
               featured.map((m) => (
                 <Link
-                  className="lineitem"
+                  className={lineItem}
                   key={m.symbol}
                   to={"/app/markets/" + m.symbol}
                 >
@@ -184,7 +185,7 @@ export function Overview({
       >
         {upcoming.length ? (
           upcoming.map((r: Row) => (
-            <div className="lineitem" key={r.id}>
+            <div className={lineItem} key={r.id}>
               <span>
                 {r.note || cat(w, r.categoryId, tr)}
                 <small>{date(r.nextDate)}</small>
