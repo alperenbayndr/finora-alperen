@@ -920,3 +920,62 @@ footer .footer-sculpture {
     font-size: 4.05vw;
   }
 }
+
+/* Landing navigation and preview rules (moved from pricing.css). */
+@media (max-width: 760px) {
+  .landing .floatnav > a[href="#pricing"] {
+    display: block;
+  }
+  .landing .floatnav {
+    gap: clamp(8px, 2.6vw, 16px);
+    padding-left: 12px;
+  }
+  .landing .floatnav .brand {
+    padding-right: 0;
+    border: 0;
+  }
+}
+@media (max-width: 505px) {
+  .landing .floatnav .navcta {
+    display: none;
+  }
+  .landing .floatnav {
+    gap: 3.5vw;
+    padding: 11px 15px;
+  }
+  .landing .floatnav .lang {
+    gap: 2px;
+  }
+}
+@media (max-width: 365px) {
+  .landing .floatnav {
+    gap: 9px;
+    padding: 10px;
+  }
+  .landing .floatnav .brand img {
+    display: none;
+  }
+}
+.landing #overview,
+.landing #markets {
+  scroll-margin-top: 6rem;
+}
+.preview-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+@media (max-width: 760px) {
+  .landing .floatnav {
+    width: max-content;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 6px;
+  }
+  .landing .floatnav > a[href="#overview"],
+  .landing .floatnav > a[href="#markets"] {
+    display: inline-flex;
+  }
+}
