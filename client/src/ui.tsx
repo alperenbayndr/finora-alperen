@@ -246,7 +246,11 @@ export function Form({
 }
 export function Empty() {
   const { t } = useText();
-  return <p className="empty">{t("No records yet.", "Henüz kayıt yok.")}</p>;
+  return (
+    <p className="py-[17px] text-[14px] text-[color:var(--muted)]">
+      {t("No records yet.", "Henüz kayıt yok.")}
+    </p>
+  );
 }
 export const today = () => new Date().toISOString().slice(0, 10);
 
