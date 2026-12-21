@@ -39,7 +39,7 @@ export function BudgetRows({
         spent = amounts(month),
         pct = (spent / Number(b.amount)) * 100;
       return (
-        <div className="progressrow" key={b.id}>
+        <div className="my-[18px] [&_.sectionline]:text-[13px]" key={b.id}>
           <div className="sectionline">
             <b>{cat(w, b.categoryId, tr)}</b>
             <span>

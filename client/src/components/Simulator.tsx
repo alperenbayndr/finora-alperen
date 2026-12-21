@@ -4,6 +4,7 @@ import { Field, today, useText, useError } from "./ui";
 import { Trend } from "./charts";
 import { ScenarioComparison } from "./ScenarioComparison";
 import { marketService, simulationService } from "../services/markets";
+import { metricsRow } from "./workspace";
 export default function Simulator({ entries = [] }: { entries?: any[] }) {
   const { t, tr, money, num, date } = useText(),
     error = useError();
@@ -112,7 +113,7 @@ export default function Simulator({ entries = [] }: { entries?: any[] }) {
       </form>
       {result && (
         <div className="simresult" aria-live="polite">
-          <div className="metrics">
+          <div className={metricsRow}>
             <div>
               {t("Initial investment", "Başlangıç yatırımı")}
               <strong>{money(result.initial)}</strong>

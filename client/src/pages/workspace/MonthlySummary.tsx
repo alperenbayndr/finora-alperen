@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { today, useError, useText } from "../../components/ui";
-import { Panel, sum, type Row } from "../../components/workspace";
+import { Panel, sum, type Row, tableWrap } from "../../components/workspace";
 import { assistantService } from "../../services/assistant";
 
 export function MonthlySummary({ w }: { w: Row }) {
@@ -64,7 +64,7 @@ export function MonthlySummary({ w }: { w: Row }) {
           }}
         />
       </label>
-      <div className="tablewrap">
+      <div className={tableWrap}>
         <table>
           <thead>
             <tr>

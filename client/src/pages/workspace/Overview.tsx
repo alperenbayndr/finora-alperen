@@ -10,6 +10,7 @@ import {
   Panel,
   twoColumns,
   valuation,
+  lineItem,
 } from "../../components/workspace";
 import { BudgetRows } from "./Planning";
 import { Assistant } from "./Assistant";
@@ -127,7 +128,7 @@ export function Overview({
         <Panel title={t("Recent transactions", "Son işlemler")}>
           {w.entries.length ? (
             w.entries.slice(0, 5).map((r: Row) => (
-              <div className="lineitem" key={r.id}>
+              <div className={lineItem} key={r.id}>
                 <span>
                   {entryNote(
                     r.note,
@@ -163,7 +164,7 @@ export function Overview({
             (featured.length ? (
               featured.map((m) => (
                 <Link
-                  className="lineitem"
+                  className={lineItem}
                   key={m.symbol}
                   to={"/app/markets/" + m.symbol}
                 >
@@ -184,7 +185,7 @@ export function Overview({
       >
         {upcoming.length ? (
           upcoming.map((r: Row) => (
-            <div className="lineitem" key={r.id}>
+            <div className={lineItem} key={r.id}>
               <span>
                 {r.note || cat(w, r.categoryId, tr)}
                 <small>{date(r.nextDate)}</small>
