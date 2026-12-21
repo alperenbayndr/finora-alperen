@@ -12,7 +12,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { Link, useNavigate } from "react-router-dom";
-import { api, Brand, Lang, Icon, query, useText, useError } from "./ui";
+import { Brand, Lang, Icon, query, useText, useError } from "./ui";
+import { authService } from "./services/auth";
 const Simulator = lazy(() => import("./Simulator"));
 const Preview = lazy(() => import("./Preview"));
 const Character = lazy(() => import("./Character"));
@@ -68,9 +69,9 @@ export function DemoButton({
           b(true);
           try {
             try {
-              await api("/auth/me");
+              await authService.me();
             } catch {
-              await api("/auth/demo", "POST");
+              await authService.demo();
             }
             query.clear();
             n(destination);

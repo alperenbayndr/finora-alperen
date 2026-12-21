@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { api, today, useError, useText } from "../ui";
+import { today, useError, useText } from "../ui";
 import { Panel, sum, type Row } from "./shared";
+import { assistantService } from "../services/assistant";
 
 export function MonthlySummary({ w }: { w: Row }) {
   const { t, tr, locale, money } = useText();
@@ -9,7 +10,7 @@ export function MonthlySummary({ w }: { w: Row }) {
   const [month, setMonth] = useState(today().slice(0, 7));
   const explanation = useMutation<{ answer: string }, Error, string>({
     mutationFn: (question) =>
-      api("/assistant", "POST", { question, language: tr ? "tr" : "en" }),
+      assistantService.ask({ question, language: tr ? "tr" : "en" }),
   });
   const previous = new Date(month + "-01T00:00:00Z");
   previous.setUTCMonth(previous.getUTCMonth() - 1);

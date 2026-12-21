@@ -5,8 +5,9 @@ type Message = {
   content: string;
 };
 
-import { api, useText, useError } from "./ui";
+import { useText, useError } from "./ui";
 import { useLocation } from "react-router-dom";
+import { assistantService } from "./services/assistant";
 
 function formatMessage(text: string) {
   return text.split("\n").map((line, i) => {
@@ -84,7 +85,7 @@ function Chat({ lang, workspace }: { lang: "en" | "tr"; workspace: boolean }) {
     setLoading(true);
 
     try {
-      const data = await api("/assistant", "POST", {
+      const data = await assistantService.ask({
         question: text,
         language: lang,
         includeAccount,

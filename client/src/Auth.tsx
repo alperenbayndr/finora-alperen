@@ -3,7 +3,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Brand, Lang, api, query, useText, useError } from "./ui";
+import { Brand, Lang, query, useText, useError } from "./ui";
+import { authService } from "./services/auth";
 export default function Auth({
   mode,
 }: {
@@ -64,9 +65,8 @@ export default function Auth({
           onSubmit={handleSubmit(async (v) => {
             set("");
             try {
-              await api(
-                "/auth/" + mode,
-                "POST",
+              await authService.submit(
+                mode,
                 mode === "reset" ? { ...v, token: location.hash.slice(1) } : v,
               );
               if (mode === "forgot")

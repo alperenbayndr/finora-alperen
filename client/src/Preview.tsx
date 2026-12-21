@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api, useText } from "./ui";
+import { useText } from "./ui";
 import { HistoryChart } from "./charts";
+import { marketService } from "./services/markets";
 export default function Preview({
   overviewAction,
   marketsAction,
@@ -28,7 +29,7 @@ export default function Preview({
     stale: boolean;
   }>({
     queryKey: ["history", symbol],
-    queryFn: () => api("/markets/" + symbol),
+    queryFn: () => marketService.get(symbol),
     enabled: tab === "markets",
   });
   const latest = data?.points.at(-1);
