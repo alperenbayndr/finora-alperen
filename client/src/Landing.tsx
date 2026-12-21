@@ -320,7 +320,7 @@ export default function Landing() {
         </div>
       </section>
       <section id="platform" className="light-section">
-        <div className="sectionline reveal-block gap-4 md:gap-6">
+        <div className="sectionline reveal-block gap-4 md:gap-[22.5px]">
           <h2>
             {t("How Finora", "Finora nasıl")}
             <br />
@@ -360,7 +360,7 @@ export default function Landing() {
         </div>
       </section>
       <section className="showcase" id="overview">
-        <div className="sectionline reveal-block gap-4 md:gap-6">
+        <div className="sectionline reveal-block gap-4 md:gap-[22.5px]">
           <h2>
             {t("Your financial", "Finansal")}
             <br />
