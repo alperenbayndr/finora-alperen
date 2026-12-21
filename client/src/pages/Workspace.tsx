@@ -71,7 +71,7 @@ export default function Workspace() {
   }, [section, symbol]);
   if (isLoading)
     return (
-      <main className="loading">
+      <main className="px-[8vw] py-[10vh]">
         <div className="skeleton" />
         {t("Opening workspace…", "Çalışma alanı açılıyor…")}
       </main>

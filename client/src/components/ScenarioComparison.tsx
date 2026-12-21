@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { Field, Form, today, useText } from "./ui";
 import { simulationService } from "../services/markets";
+import { tableWrap } from "./workspace";
 
 type Asset = { symbol: string; tr: string; en: string };
 type Simulation = {
@@ -154,7 +155,7 @@ export function ScenarioComparison({ markets }: { markets: Asset[] }) {
       )}
       {!!results.length && (
         <div aria-live="polite">
-          <div className="tablewrap">
+          <div className={tableWrap}>
             <table>
               <thead>
                 <tr>

@@ -7,6 +7,9 @@ import {
   Amount,
   Metrics,
   Panel,
+  lineItem,
+  toolbar,
+  tableWrap,
 } from "../../components/workspace";
 export function Reports({ w }: { w: Row }) {
   const { t, tr, money, date } = useText(),
@@ -71,7 +74,7 @@ export function Reports({ w }: { w: Row }) {
   }
   return (
     <>
-      <div className="toolbar no-print">
+      <div className={toolbar + " print:!hidden"}>
         <label>
           {t("From", "Başlangıç")}
           <input
@@ -136,7 +139,7 @@ export function Reports({ w }: { w: Row }) {
           );
           return (
             v > 0 && (
-              <div className="lineitem" key={c.id}>
+              <div className={lineItem} key={c.id}>
                 <span>{c[tr ? "tr" : "en"]}</span>
                 <b>{money(v)}</b>
               </div>
@@ -144,7 +147,7 @@ export function Reports({ w }: { w: Row }) {
           );
         })}
       </Panel>
-      <div className="tablewrap">
+      <div className={tableWrap}>
         <table>
           <thead>
             <tr>

@@ -20,8 +20,10 @@ import {
 import { useText } from "./ui";
 export function HistoryChart({
   values,
+  className = "",
 }: {
   values: { date: string; price: string }[];
+  className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const { locale } = useText();
@@ -52,7 +54,10 @@ export function HistoryChart({
     chart.timeScale().fitContent();
     return () => chart.remove();
   }, [values, locale]);
-  return <div className="historychart" ref={ref} />;
+  // "historychart" stays as a hook for server/tests/workflows.mjs.
+  return (
+    <div className={"historychart h-[230px] min-w-0 " + className} ref={ref} />
+  );
 }
 export function Trend({
   rows,
@@ -167,7 +172,7 @@ export function Donut({ rows }: { rows: { name: string; value: number }[] }) {
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <div className="chart-legend">
+      <div className="flex flex-wrap items-center gap-x-[13px] gap-y-[7px] text-[10px] text-[color:var(--muted)] [&_i]:inline-block [&_i]:h-[7px] [&_i]:w-[7px] [&_i]:rounded-[50%] [&_span]:inline-flex [&_span]:items-center [&_span]:gap-[5px]">
         {rows
           .filter((r) => r.value > 0)
           .map((r, i) => (

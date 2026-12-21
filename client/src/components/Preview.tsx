@@ -97,7 +97,10 @@ export default function Preview({
                   {symbol} / TRY · {data.source} · {date(latest.date)}
                   {data.stale && t(" · Cached data", " · Önbellekteki veri")}
                 </small>
-                <HistoryChart values={data.points} />
+                <HistoryChart
+                  values={data.points}
+                  className="max-[760px]:h-[180px]"
+                />
               </>
             ) : (
               <div role="status">
