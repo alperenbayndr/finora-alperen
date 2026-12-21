@@ -43,7 +43,7 @@ export function ScenarioComparison({ markets }: { markets: Asset[] }) {
     String(a.date).localeCompare(String(b.date)),
   );
   return (
-    <details className="simbox">
+    <details className="simbox max-[480px]:[&_.form]:grid max-[480px]:[&_.form]:grid-cols-[1fr]">
       <summary>
         {t("Compare monthly investments", "Aylık yatırımları karşılaştır")}
       </summary>

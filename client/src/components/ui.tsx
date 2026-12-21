@@ -113,11 +113,11 @@ export function useError() {
         ] as [string, string])),
     );
 }
-export function Lang() {
+export function Lang({ className = "" }: { className?: string }) {
   const { tr } = useText();
   return (
     <button
-      className="lang"
+      className={("lang " + className).trim()}
       onClick={() => i18n.changeLanguage(tr ? "en" : "tr")}
       aria-label={tr ? "Switch to English" : "Türkçeye geç"}
     >
