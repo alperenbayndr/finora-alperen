@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { today, useError, useText } from "../ui";
-import { Panel, sum, type Row } from "./shared";
-import { assistantService } from "../services/assistant";
+import { today, useError, useText } from "../../components/ui";
+import { Panel, sum, type Row } from "../../components/workspace";
+import { assistantService } from "../../services/assistant";
 
 export function MonthlySummary({ w }: { w: Row }) {
   const { t, tr, locale, money } = useText();

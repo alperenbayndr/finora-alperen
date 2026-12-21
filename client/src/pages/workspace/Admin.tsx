@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Field, Form, query, useText, useError } from "../ui";
-import { type Row, Metrics, Panel } from "./shared";
-import { adminService } from "../services/admin";
+import { Field, Form, query, useText, useError } from "../../components/ui";
+import { type Row, Metrics, Panel } from "../../components/workspace";
+import { adminService } from "../../services/admin";
 export function Admin({ w }: { w: Row }) {
   const { t, tr } = useText(),
     err = useError(),

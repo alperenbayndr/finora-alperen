@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
-import { Icon, Empty, today, entryNote, useText } from "../ui";
-import { Trend, Donut } from "../charts";
+import { Icon, Empty, today, entryNote, useText } from "../../components/ui";
+import { Trend, Donut } from "../../components/charts";
 import {
   type Row,
   sum,
@@ -10,7 +10,7 @@ import {
   Panel,
   twoColumns,
   valuation,
-} from "./shared";
+} from "../../components/workspace";
 import { BudgetRows } from "./Planning";
 import { Assistant } from "./Assistant";
 import { MonthlySummary } from "./MonthlySummary";

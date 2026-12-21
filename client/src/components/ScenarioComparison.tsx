@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { Field, Form, today, useText } from "./ui";
-import { simulationService } from "./services/markets";
+import { simulationService } from "../services/markets";
 
 type Asset = { symbol: string; tr: string; en: string };
 type Simulation = {

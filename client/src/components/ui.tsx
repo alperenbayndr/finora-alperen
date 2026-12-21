@@ -3,7 +3,7 @@ import { initReactI18next, useTranslation } from "react-i18next";
 import type { FormEvent, ReactNode } from "react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { query } from "./services/http";
+import { query } from "../services/http";
 void i18n.use(initReactI18next).init({
   lng: localStorage.getItem("finora.lang") === "tr" ? "tr" : "en",
   fallbackLng: "en",

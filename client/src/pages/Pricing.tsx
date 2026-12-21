@@ -1,9 +1,9 @@
 import { useState, useLayoutEffect, lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Brand, Lang, useText } from "./ui";
+import { Brand, Lang, useText } from "../components/ui";
 import "./pricing.css";
 
-const Card = lazy(() => import("./PaymentCard"));
+const Card = lazy(() => import("../components/PaymentCard"));
 const monthly = 99,
   annual = 990;
 function Cycle({ year, set }: { year: boolean; set: (v: boolean) => void }) {

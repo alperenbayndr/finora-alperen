@@ -1,6 +1,13 @@
 import { useState } from "react";
-import { today, useText } from "../ui";
-import { type Row, sum, cat, Amount, Metrics, Panel } from "./shared";
+import { today, useText } from "../../components/ui";
+import {
+  type Row,
+  sum,
+  cat,
+  Amount,
+  Metrics,
+  Panel,
+} from "../../components/workspace";
 export function Reports({ w }: { w: Row }) {
   const { t, tr, money, date } = useText(),
     [from, f] = useState(today().slice(0, 7) + "-01"),
