@@ -127,18 +127,26 @@ export function Lang() {
     </button>
   );
 }
-export function Brand() {
+export function Brand({ className = "" }: { className?: string }) {
   return (
-    <Link to="/" className="brand">
+    <Link to="/" className={("brand " + className).trim()}>
       <img alt="" src="/finora-48.png" />
       Finora
     </Link>
   );
 }
-export function Icon({ name, size = 26 }: { name: string; size?: number }) {
+export function Icon({
+  name,
+  size = 26,
+  className = "",
+}: {
+  name: string;
+  size?: number;
+  className?: string;
+}) {
   return (
     <img
-      className="fin-icon"
+      className={("fin-icon " + className).trim()}
       width={size}
       height={size}
       alt=""

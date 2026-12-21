@@ -47,7 +47,7 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="panel">
+    <section className="mx-0 mb-4 mt-0 min-w-0 rounded-[10px] border border-solid border-[color:var(--line)] bg-[var(--panel)] p-[22px] print:border-[#ccc] print:bg-white [&_.form]:my-[14px] [&_details]:py-2.5 [&_h2]:mb-[17px] [&_h2]:text-[21px] [&_h2]:tracking-[-0.035em] [&_small]:text-[color:var(--muted)] print:[&_small]:text-[#555] [&_summary]:cursor-pointer">
       <h2>{title}</h2>
       {children}
     </section>
